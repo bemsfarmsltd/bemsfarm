@@ -723,16 +723,16 @@ export default function Barcode() {
     }
 
     let pageSize = '60mm 40mm'
-    let w = '60mm'
-    let h = '40mm'
-    let barcodeW = '50mm' // safe 50mm on 60mm paper with 5mm left/right safe zone
-    let barcodeH = showDates ? '15mm' : '18mm' // tall optical bars calibrated for 60x40mm sticker
-    let barModuleWidth = 2.4
-    let barHeightPx = 95
-    let fontSizeName = '9.5px'
-    let fontSizePrice = '12.5px'
-    let fontSizeSku = '9px'
-    let labelPadding = '1.5mm 3mm 1.2mm 4mm' // 4mm left margin prevents mechanical printhead edge cut-off on XP-365B
+    let w = '56mm' // safely inside 170pt (59.97mm) PPD width so right edge never clips
+    let h = '37.5mm' // safely inside 113pt (39.86mm) PPD height so Chrome never spills a blank 2nd page
+    let barcodeW = '48mm' // safe 48mm inside 56mm box
+    let barcodeH = showDates ? '13.5mm' : '16.5mm' // tall optical bars calibrated for 60x40mm sticker
+    let barModuleWidth = 2.1
+    let barHeightPx = 85
+    let fontSizeName = '9px'
+    let fontSizePrice = '11.5px'
+    let fontSizeSku = '8.5px'
+    let labelPadding = '1.2mm 2mm 1mm 2.5mm' // balanced safe margins so right-side text & barcode never clip
 
     if (labelTemplate === 'thermal_50x25') {
       pageSize = '50mm 25mm'
