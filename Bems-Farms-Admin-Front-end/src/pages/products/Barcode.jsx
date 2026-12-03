@@ -25,7 +25,7 @@ export default function Barcode() {
   const [rowTargetOverrides, setRowTargetOverrides] = useState({}) // productId -> 'piece' | 'carton'
   
   // Label Customizer Settings
-  const [labelTemplate, setLabelTemplate] = useState('thermal_50x25') // 'thermal_50x25' | 'thermal_50x30' | 'compact_40x20' | 'crate_100x75' | 'sheet_a4'
+  const [labelTemplate, setLabelTemplate] = useState('thermal_60x40') // 'thermal_60x40' | 'thermal_50x25' | 'thermal_50x30' | 'compact_40x20' | 'crate_100x75' | 'sheet_a4'
   const [showBrandHeader, setShowBrandHeader] = useState(true)
   const [showProductName, setShowProductName] = useState(true)
   const [showCategory, setShowCategory] = useState(true)
@@ -722,19 +722,31 @@ export default function Barcode() {
       )
     }
 
-    let pageSize = '50mm 25mm'
-    let w = '50mm'
-    let h = '25mm'
-    let barcodeW = '40mm' // safe 40mm on 50mm paper with 5mm left/right safe zone
-    let barcodeH = showDates ? '9mm' : '11.5mm' // 11.5mm tall optical bars (nearly 50% of the entire sticker height)
-    let barModuleWidth = 1.85
-    let barHeightPx = 65
-    let fontSizeName = '7.5px'
-    let fontSizePrice = '9.5px'
-    let fontSizeSku = '7.5px'
-    let labelPadding = '0.8mm 2.5mm 0.6mm 3.8mm' // 3.8mm left margin prevents mechanical printhead edge cut-off on XP-365B
+    let pageSize = '60mm 40mm'
+    let w = '60mm'
+    let h = '40mm'
+    let barcodeW = '50mm' // safe 50mm on 60mm paper with 5mm left/right safe zone
+    let barcodeH = showDates ? '15mm' : '18mm' // tall optical bars calibrated for 60x40mm sticker
+    let barModuleWidth = 2.4
+    let barHeightPx = 95
+    let fontSizeName = '9.5px'
+    let fontSizePrice = '12.5px'
+    let fontSizeSku = '9px'
+    let labelPadding = '1.5mm 3mm 1.2mm 4mm' // 4mm left margin prevents mechanical printhead edge cut-off on XP-365B
 
-    if (labelTemplate === 'thermal_50x30') {
+    if (labelTemplate === 'thermal_50x25') {
+      pageSize = '50mm 25mm'
+      w = '50mm'
+      h = '25mm'
+      barcodeW = '40mm' // safe 40mm on 50mm paper with 5mm left/right safe zone
+      barcodeH = showDates ? '9mm' : '11.5mm'
+      barModuleWidth = 1.85
+      barHeightPx = 65
+      fontSizeName = '7.5px'
+      fontSizePrice = '9.5px'
+      fontSizeSku = '7.5px'
+      labelPadding = '0.8mm 2.5mm 0.6mm 3.8mm'
+    } else if (labelTemplate === 'thermal_50x30') {
       pageSize = '50mm 30mm'
       w = '50mm'
       h = '30mm'
@@ -837,7 +849,7 @@ export default function Barcode() {
       <html>
         <head>
           <meta charset="utf-8">
-          <title>${isSingleTest ? 'XP-365B Test Label (50x25)' : 'Bems Farms Barcode Labels'}</title>
+          <title>${isSingleTest ? `XP-365B Test Label (${w.replace('mm', '')}x${h.replace('mm', '')})` : 'Bems Farms Barcode Labels'}</title>
           <style>
             @page { 
               size: ${pageSize}; 
@@ -864,7 +876,7 @@ export default function Barcode() {
               display: flex;
               flex-direction: column;
               justify-content: flex-start;
-              gap: 0.5mm;
+              gap: ${labelTemplate === 'thermal_60x40' ? '0.8mm' : '0.5mm'};
               overflow: hidden;
               page-break-inside: avoid;
               break-inside: avoid;
@@ -886,7 +898,7 @@ export default function Barcode() {
               display: flex; 
               justify-content: space-between; 
               align-items: center; 
-              font-size: ${labelTemplate==='crate_100x75' ? '12px' : '6.5px'}; 
+              font-size: ${labelTemplate==='crate_100x75' ? '12px' : labelTemplate==='thermal_60x40' ? '7.5px' : '6.5px'}; 
               font-weight: 800; 
               border-bottom: 0.8px solid #000; 
               padding-bottom: 0.4px; 
@@ -927,7 +939,7 @@ export default function Barcode() {
               color: #000;
             }
             .unit { 
-              font-size: ${labelTemplate==='crate_100x75' ? '11px' : '7px'}; 
+              font-size: ${labelTemplate==='crate_100x75' ? '11px' : labelTemplate==='thermal_60x40' ? '8px' : '7px'}; 
               font-weight: 600;
               color: #444; 
             }
@@ -967,7 +979,7 @@ export default function Barcode() {
             .dates { 
               display: flex; 
               justify-content: space-between; 
-              font-size: ${labelTemplate==='crate_100x75' ? '9px' : '5.5px'}; 
+              font-size: ${labelTemplate==='crate_100x75' ? '9px' : labelTemplate==='thermal_60x40' ? '6.5px' : '5.5px'}; 
               color: #444; 
               border-top: 0.5px solid #666; 
               padding-top: 0.4px; 
@@ -1046,7 +1058,7 @@ export default function Barcode() {
     return list
   }, [printQueue, printTarget, rowTargetOverrides])
 
-  // Print a single test label (50x30mm) for XP-365B alignment verification
+  // Print a single test label (60x40mm default) for XP-365B alignment verification
   const handlePrintTestLabel = () => {
     let testItem = null
     if (printableLabelArray.length > 0) {
@@ -1112,12 +1124,12 @@ export default function Barcode() {
         }
 
         .label-preview-thermal {
-          width: 240px;
-          min-height: 165px;
+          width: 264px;
+          min-height: 176px;
           background: #ffffff;
           border: 1.5px solid #1f2937;
           border-radius: 6px;
-          padding: 8px 10px;
+          padding: 10px 12px;
         }
 
         .label-preview-compact {
@@ -1180,9 +1192,9 @@ export default function Barcode() {
             type="button"
             className="btn btn-outline-primary d-flex align-items-center gap-1.5 shadow-sm"
             onClick={handlePrintTestLabel}
-            title="Print 1 sample 50x25mm label to test Xprinter XP-365B alignment"
+            title="Print 1 sample 60x40mm label to test Xprinter XP-365B alignment"
           >
-            <i className="ri-printer-line"></i> Test 1 Label (50×25)
+            <i className="ri-printer-line"></i> Test 1 Label (60×40)
           </button>
 
           <button
@@ -2271,7 +2283,8 @@ export default function Barcode() {
                   value={labelTemplate}
                   onChange={(e) => setLabelTemplate(e.target.value)}
                 >
-                  <option value="thermal_50x25">Standard Produce / Shelf (50mm × 25mm) — Recommended</option>
+                  <option value="thermal_60x40">Standard Produce / Shelf (60mm × 40mm) — Recommended</option>
+                  <option value="thermal_50x25">Classic Produce / Shelf (50mm × 25mm)</option>
                   <option value="thermal_50x30">Tall Item / Shelf (50mm × 30mm)</option>
                   <option value="compact_40x20">Compact Produce Sticker (40mm × 20mm)</option>
                   <option value="crate_100x75">Pallet &amp; Delivery Crate Tag (100mm × 75mm)</option>
@@ -2489,6 +2502,8 @@ export default function Barcode() {
                     ? '180px'
                     : labelTemplate === 'crate_100x75'
                     ? '340px'
+                    : labelTemplate === 'thermal_60x40'
+                    ? '260px'
                     : labelTemplate === 'sheet_a4'
                     ? '220px'
                     : '220px',
@@ -2768,7 +2783,7 @@ export default function Barcode() {
                   <div>
                     <h6 className="modal-title fw-bold text-white mb-0">Xprinter XP-365B Configuration Guide</h6>
                     <small className="text-light opacity-75">
-                      Standard 50mm × 30mm Barcode &amp; Shelf Label Setup
+                      Standard 60mm × 40mm Barcode &amp; Shelf Label Setup
                     </small>
                   </div>
                 </div>
@@ -2783,7 +2798,7 @@ export default function Barcode() {
                 {/* Quick Info Badges */}
                 <div className="d-flex gap-2 flex-wrap mb-4">
                   <span className="badge bg-primary-subtle text-primary border px-2.5 py-1.5 font-monospace">
-                    <i className="ri-ruler-line me-1"></i> 50mm (W) × 30mm (H)
+                    <i className="ri-ruler-line me-1"></i> 60mm (W) × 40mm (H)
                   </span>
                   <span className="badge bg-success-subtle text-success border px-2.5 py-1.5">
                     <i className="ri-checkbox-circle-line me-1"></i> Gap Roll (Die-Cut)
@@ -2808,7 +2823,7 @@ export default function Barcode() {
                     Prevents the XP-365B from feeding blank labels or stopping midway across labels:
                   </p>
                   <ol className="small text-dark mb-0 ps-3" style={{ lineHeight: '1.7' }}>
-                    <li>Ensure the 50×30mm roll is loaded thermal side up, and paper roll guides are snug against the roll.</li>
+                    <li>Ensure the 60×40mm roll is loaded thermal side up, and paper roll guides are snug against the roll.</li>
                     <li>Turn the printer power switch <strong>OFF</strong>.</li>
                     <li>Press and <strong>HOLD the PAUSE / FEED button</strong> on the printer front.</li>
                     <li>While holding the button, flip the power switch <strong>ON</strong>.</li>
@@ -2838,7 +2853,7 @@ export default function Barcode() {
                         </tr>
                         <tr>
                           <td className="fw-bold bg-light">Paper Size</td>
-                          <td>Select <code>50mm x 30mm</code> (or custom 50×30 defined in driver)</td>
+                          <td>Select <code>60mm x 40mm</code> (or custom 60×40 defined in driver)</td>
                         </tr>
                         <tr className="table-warning">
                           <td className="fw-bold text-danger">Margins (CRITICAL)</td>
@@ -2880,8 +2895,8 @@ export default function Barcode() {
                         <li>Open <strong>Control Panel → Devices &amp; Printers</strong>.</li>
                         <li>Right-click <code>XP-365B</code> → <strong>Printing Preferences</strong>.</li>
                         <li>Under <strong>Page Setup</strong>, click <strong>New Stock</strong>:
-                          <br />&bull; Name: <code>50x30</code>
-                          <br />&bull; Width: <code>50.0 mm</code>, Height: <code>30.0 mm</code>
+                          <br />&bull; Name: <code>60x40</code>
+                          <br />&bull; Width: <code>60.0 mm</code>, Height: <code>40.0 mm</code>
                         </li>
                         <li>Under <strong>Stock / Media Type</strong>:
                           <br />&bull; Type: <code>Labels with Gaps</code>
@@ -2899,8 +2914,8 @@ export default function Barcode() {
                         <li>Select <code>XP-365B</code>.</li>
                         <li>Under <strong>Default Paper Size</strong>, choose <strong>Manage Custom Sizes</strong>.</li>
                         <li>Click <code>+</code>:
-                          <br />&bull; Name: <code>50x30mm</code>
-                          <br />&bull; Width: <code>50 mm</code>, Height: <code>30 mm</code>
+                          <br />&bull; Name: <code>60x40mm</code>
+                          <br />&bull; Width: <code>60 mm</code>, Height: <code>40 mm</code>
                           <br />&bull; Non-Printable Area (Margins): <code>0 mm</code> on all sides.
                         </li>
                       </ol>
@@ -2923,7 +2938,7 @@ export default function Barcode() {
                       handlePrintTestLabel()
                     }}
                   >
-                    <i className="ri-printer-line"></i> Print 1 Test Label (50×30)
+                    <i className="ri-printer-line"></i> Print 1 Test Label (60×40)
                   </button>
                 </div>
               </div>
