@@ -20,7 +20,7 @@ const getProducts = async (req, res, next) => {
     // today (existing client pages don't paginate yet) while still capping
     // response size and accepting page/limit once a client asks for them.
     const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit) || 200));
+    const limit = Math.min(2500, Math.max(1, parseInt(req.query.limit) || 2500));
     const offset = (page - 1) * limit;
 
     let where = "WHERE p.status = 'active' AND p.available_for_sale = true";

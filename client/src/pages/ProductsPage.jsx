@@ -142,7 +142,7 @@ export default function ProductsPage() {
   const loadData = () => {
     setLoading(true);
     setError(null);
-    Promise.all([api.get("/products"), api.get("/categories")])
+    Promise.all([api.get("/products?limit=2500"), api.get("/categories")])
       .then(([p, c]) => {
         setProducts(p.data?.products || []);
         setCategories(c.data?.categories || []);
