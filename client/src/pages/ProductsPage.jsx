@@ -343,10 +343,10 @@ export default function ProductsPage() {
     const clean = search.trim();
     if (clean.length < 2) return;
     const timer = setTimeout(() => {
-      recordCustomerSearch(clean, filtered.length, "shop_page");
+      recordCustomerSearch(clean, filteredProducts.length, "shop_page");
     }, 650);
     return () => clearTimeout(timer);
-  }, [search, filtered.length, loading]);
+  }, [search, filteredProducts.length, loading]);
 
   const cats = useMemo(() => {
     const names = new Set();
