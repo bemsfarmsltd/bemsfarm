@@ -99,6 +99,7 @@ import MealsRecipes     from './pages/chef-bems/MealsRecipes'
 import RecipeStockGaps  from './pages/chef-bems/RecipeStockGaps'
 import Substitutions    from './pages/chef-bems/Substitutions'
 import DietaryRules     from './pages/chef-bems/DietaryRules'
+import HealthPrescriptions from './pages/chef-bems/HealthPrescriptions'
 import AllergyRules     from './pages/chef-bems/AllergyRules'
 import MealAssociations from './pages/chef-bems/MealAssociations'
 
@@ -313,6 +314,7 @@ function App() {
                 <Route path="/chef-bems/stock-gaps"        element={<RecipeStockGaps />} />
                 <Route path="/chef-bems/substitutions"     element={<Substitutions />} />
                 <Route path="/chef-bems/dietary-rules"     element={<DietaryRules />} />
+                <Route path="/chef-bems/health-prescriptions" element={<HealthPrescriptions />} />
                 <Route path="/chef-bems/allergy-rules"     element={<AllergyRules />} />
                 <Route path="/chef-bems/meal-associations" element={<MealAssociations />} />
               </Route>

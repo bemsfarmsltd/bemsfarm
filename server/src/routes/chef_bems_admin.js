@@ -6,6 +6,7 @@ const router  = express.Router();
 const pool    = require("../db/pool");
 const { protect, requireRole } = require("../middleware/authMiddleware");
 const { clampLimit } = require("../utils/pagination");
+const { ensureHealthPrescriptionsSchema } = require("../db/healthPrescriptionsSchema");
 
 router.use(protect);
 const AI_ROLES = requireRole("superadmin", "admin", "manager", "kitchen_staff");
@@ -975,6 +976,190 @@ router.get("/out-of-stock-ingredients", AI_ROLES, async (req, res, next) => {
       unlisted: unlisted,
       affected_meals: Array.from(affectedMealsMap.values())
     });
+  } catch (err) { next(err); }
+});
+
+// ─── HEALTH FOOD PRESCRIPTIONS ──────────────────────────────────────────────
+function normalizeProductIds(raw) {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.map((id) => parseInt(id, 10)).filter((id) => Number.isSafeInteger(id) && id > 0))];
+}
+
+router.get("/health-prescriptions", AI_ROLES, async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const { search = "", active } = req.query;
+    const params = [];
+    const where = [];
+    if (search.trim()) {
+      params.push(`%${search.trim()}%`);
+      where.push(`(condition_name ILIKE $${params.length} OR aliases ILIKE $${params.length} OR recommended_foods ILIKE $${params.length} OR summary ILIKE $${params.length})`);
+    }
+    if (active === "true" || active === "false") {
+      params.push(active === "true");
+      where.push(`is_active = $${params.length}`);
+    }
+    const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+    const rowsRes = await pool.query(
+      `SELECT * FROM health_prescriptions ${clause} ORDER BY priority DESC, condition_name ASC`,
+      params
+    );
+
+    const allIds = [...new Set(rowsRes.rows.flatMap((r) => normalizeProductIds(r.recommended_product_ids)))];
+    const prodMap = new Map();
+    if (allIds.length) {
+      const prodRes = await pool.query(
+        `SELECT id, name, price, unit, stock, allow_backorder, image_url FROM products WHERE id = ANY($1::int[])`,
+        [allIds]
+      );
+      prodRes.rows.forEach((p) => prodMap.set(p.id, p));
+    }
+
+    const prescriptions = rowsRes.rows.map((r) => {
+      const ids = normalizeProductIds(r.recommended_product_ids);
+      return {
+        ...r,
+        recommended_product_ids: ids,
+        recommended_products: ids.map((id) => prodMap.get(id)).filter(Boolean),
+      };
+    });
+
+    res.json({ prescriptions, total: prescriptions.length });
+  } catch (err) { next(err); }
+});
+
+router.post("/health-prescriptions", AI_MANAGE_ROLES, async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const {
+      condition_name,
+      aliases = "",
+      summary = "",
+      recommended_foods = "",
+      recommended_product_ids = [],
+      foods_to_avoid = "",
+      meal_suggestions = "",
+      preparation_tips = "",
+      safety_disclaimer = "",
+      priority = 5,
+      is_active = true,
+    } = req.body;
+
+    if (!condition_name?.trim()) {
+      return res.status(400).json({ message: "Health condition name is required" });
+    }
+    if (!recommended_foods?.trim() && normalizeProductIds(recommended_product_ids).length === 0) {
+      return res.status(400).json({ message: "Provide at least recommended foods or linked products" });
+    }
+
+    const existing = await pool.query(
+      "SELECT id FROM health_prescriptions WHERE LOWER(TRIM(condition_name)) = LOWER(TRIM($1))",
+      [condition_name]
+    );
+    if (existing.rows.length) {
+      return res.status(409).json({ message: "A prescription for this health condition already exists" });
+    }
+
+    const ids = normalizeProductIds(recommended_product_ids);
+    const result = await pool.query(
+      `INSERT INTO health_prescriptions (
+         condition_name, aliases, summary, recommended_foods, recommended_product_ids,
+         foods_to_avoid, meal_suggestions, preparation_tips, safety_disclaimer, priority, is_active
+       ) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11)
+       RETURNING *`,
+      [
+        condition_name.trim(),
+        String(aliases || "").trim(),
+        String(summary || "").trim(),
+        String(recommended_foods || "").trim(),
+        JSON.stringify(ids),
+        String(foods_to_avoid || "").trim(),
+        String(meal_suggestions || "").trim(),
+        String(preparation_tips || "").trim(),
+        String(safety_disclaimer || "").trim() ||
+          "Chef Bems provides nutritional guidance only — always consult your doctor or registered dietitian for medical treatment.",
+        parseInt(priority, 10) || 5,
+        is_active !== false,
+      ]
+    );
+
+    res.status(201).json({ prescription: result.rows[0] });
+  } catch (err) { next(err); }
+});
+
+router.put("/health-prescriptions/:id", AI_MANAGE_ROLES, async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const {
+      condition_name,
+      aliases = "",
+      summary = "",
+      recommended_foods = "",
+      recommended_product_ids = [],
+      foods_to_avoid = "",
+      meal_suggestions = "",
+      preparation_tips = "",
+      safety_disclaimer = "",
+      priority = 5,
+      is_active = true,
+    } = req.body;
+
+    if (!condition_name?.trim()) {
+      return res.status(400).json({ message: "Health condition name is required" });
+    }
+
+    const ids = normalizeProductIds(recommended_product_ids);
+    const result = await pool.query(
+      `UPDATE health_prescriptions
+       SET condition_name = $1,
+           aliases = $2,
+           summary = $3,
+           recommended_foods = $4,
+           recommended_product_ids = $5::jsonb,
+           foods_to_avoid = $6,
+           meal_suggestions = $7,
+           preparation_tips = $8,
+           safety_disclaimer = $9,
+           priority = $10,
+           is_active = $11,
+           updated_at = NOW()
+       WHERE id = $12
+       RETURNING *`,
+      [
+        condition_name.trim(),
+        String(aliases || "").trim(),
+        String(summary || "").trim(),
+        String(recommended_foods || "").trim(),
+        JSON.stringify(ids),
+        String(foods_to_avoid || "").trim(),
+        String(meal_suggestions || "").trim(),
+        String(preparation_tips || "").trim(),
+        String(safety_disclaimer || "").trim() ||
+          "Chef Bems provides nutritional guidance only — always consult your doctor or registered dietitian for medical treatment.",
+        parseInt(priority, 10) || 5,
+        is_active !== false,
+        req.params.id,
+      ]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({ message: "Health prescription not found" });
+    }
+    res.json({ prescription: result.rows[0] });
+  } catch (err) { next(err); }
+});
+
+router.delete("/health-prescriptions/:id", AI_MANAGE_ROLES, async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const result = await pool.query(
+      "DELETE FROM health_prescriptions WHERE id = $1 RETURNING id",
+      [req.params.id]
+    );
+    if (!result.rows.length) {
+      return res.status(404).json({ message: "Health prescription not found" });
+    }
+    res.json({ message: "Health prescription deleted" });
   } catch (err) { next(err); }
 });
 

@@ -934,6 +934,11 @@ export default function Sidebar() {
                     <span>Dietary &amp; Nutrition Rules</span>
                   </NavLink>
                 )}
+                {is('superadmin', 'admin', 'manager', 'kitchen_staff') && (
+                  <NavLink to="/chef-bems/health-prescriptions" className={({ isActive }) => `dual-sub-link ${isActive ? 'active' : ''}`}>
+                    <span>Health Food Prescriptions</span>
+                  </NavLink>
+                )}
                 {is('superadmin', 'admin', 'manager') && (
                   <NavLink to="/chef-bems/allergy-rules" className={({ isActive }) => `dual-sub-link ${isActive ? 'active' : ''}`}>
                     <span>Allergy &amp; Safety Rules</span>

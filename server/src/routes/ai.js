@@ -4,6 +4,7 @@ const pool = require("../db/pool");
 const jwt  = require("jsonwebtoken");
 // Prices in products table are plain Naira
 const { recordAiAudit } = require("../services/aiAuditService");
+const { ensureHealthPrescriptionsSchema } = require("../db/healthPrescriptionsSchema");
 const {
   buildContextString,
   getOrCreateConversation,
@@ -152,6 +153,115 @@ Which of these catalog products, if any, does the reply recommend or suggest the
   }
 }
 
+async function loadAndMatchHealthPrescriptions(message, history = []) {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const res = await pool.query(
+      `SELECT * FROM health_prescriptions WHERE is_active = true ORDER BY priority DESC, condition_name ASC`
+    );
+    const rows = res.rows || [];
+    if (!rows.length) {
+      return { matchedPrescriptions: [], matchedProducts: [], promptBlock: "" };
+    }
+
+    const combinedText = [
+      message,
+      ...(Array.isArray(history) ? history.slice(-6).map((h) => h?.content || "") : []),
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const matched = rows.filter((row) => {
+      const terms = [
+        row.condition_name,
+        ...String(row.aliases || "")
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+      ];
+      return terms.some((term) => term && combinedText.includes(term.toLowerCase()));
+    });
+
+    if (!matched.length) {
+      return { matchedPrescriptions: [], matchedProducts: [], promptBlock: "" };
+    }
+
+    const productIds = [
+      ...new Set(
+        matched.flatMap((r) =>
+          Array.isArray(r.recommended_product_ids)
+            ? r.recommended_product_ids.map((id) => parseInt(id, 10)).filter((id) => Number.isSafeInteger(id) && id > 0)
+            : []
+        )
+      ),
+    ];
+
+    const prodMap = new Map();
+    if (productIds.length) {
+      const prodRes = await pool.query(
+        `SELECT id, name, price, unit, stock, allow_backorder, image_url
+         FROM products
+         WHERE id = ANY($1::int[]) AND status = 'active' AND available_for_sale = true`,
+        [productIds]
+      );
+      prodRes.rows.forEach((p) => {
+        prodMap.set(p.id, {
+          id: p.id,
+          name: p.name,
+          price: Math.round(Number(p.price || 0)),
+          unit: p.unit || "1 unit",
+          stock: p.stock,
+          allow_backorder: Boolean(p.allow_backorder),
+          image_url: p.image_url || null,
+        });
+      });
+    }
+
+    const enriched = matched.map((r) => {
+      const ids = Array.isArray(r.recommended_product_ids) ? r.recommended_product_ids : [];
+      const products = ids.map((id) => prodMap.get(parseInt(id, 10))).filter(Boolean);
+      return {
+        id: r.id,
+        condition_name: r.condition_name,
+        summary: r.summary,
+        recommended_foods: r.recommended_foods,
+        foods_to_avoid: r.foods_to_avoid,
+        meal_suggestions: r.meal_suggestions,
+        preparation_tips: r.preparation_tips,
+        safety_disclaimer: r.safety_disclaimer,
+        recommended_products: products,
+      };
+    });
+
+    const promptBlock = [
+      "[ADMIN-CURATED HEALTH FOOD PRESCRIPTIONS — FOLLOW STRICTLY FOR MATCHED CONDITIONS]",
+      ...enriched.map((p) => {
+        const lines = [`Condition: ${p.condition_name}`];
+        if (p.summary) lines.push(`Overview: ${p.summary}`);
+        if (p.recommended_foods) lines.push(`Recommended Foods: ${p.recommended_foods}`);
+        if (p.recommended_products.length) {
+          lines.push(`Available BemsFarms Store Products to Prescribe: ${p.recommended_products.map((x) => `${x.name} (₦${x.price}/${x.unit})`).join(", ")}`);
+        }
+        if (p.foods_to_avoid) lines.push(`Foods to Avoid: ${p.foods_to_avoid}`);
+        if (p.meal_suggestions) lines.push(`Meal Suggestions: ${p.meal_suggestions}`);
+        if (p.preparation_tips) lines.push(`Preparation Tips: ${p.preparation_tips}`);
+        if (p.safety_disclaimer) lines.push(`Safety Note: ${p.safety_disclaimer}`);
+        return lines.join("\n");
+      }),
+      "When prescribing foods for these health challenges, prioritize the recommended foods and BemsFarms products above, warn against foods to avoid, and include a brief medical disclaimer.",
+    ].join("\n\n");
+
+    return {
+      matchedPrescriptions: enriched,
+      matchedProducts: [...prodMap.values()],
+      promptBlock,
+    };
+  } catch (err) {
+    console.warn("⚠️ Health prescription lookup failed:", err.message);
+    return { matchedPrescriptions: [], matchedProducts: [], promptBlock: "" };
+  }
+}
+
 async function enrichWithDbProducts(items) {
   if (!Array.isArray(items) || items.length === 0) return items;
   try {
@@ -246,6 +356,7 @@ router.post("/chef-chat", async (req, res, next) => {
     }
 
     let contextBlock = await buildContextString(user.id);
+    const healthMatch = await loadAndMatchHealthPrescriptions(message, history);
     const customerId = user.id;
     const customerEmail = user.email;
     const customerName = user.name || req.body.name || "Valued Customer";
@@ -302,6 +413,8 @@ router.post("/chef-chat", async (req, res, next) => {
           conversationHistory: history,
           cartItems,
           userPreferences,
+          healthPrescriptions: healthMatch.matchedPrescriptions,
+          healthPrescriptionContext: healthMatch.promptBlock || null,
         }),
         signal: AbortSignal.timeout(N8N_TIMEOUT_MS), // 5 minutes timeout
       });
@@ -310,7 +423,10 @@ router.post("/chef-chat", async (req, res, next) => {
         const n8nData = await n8nRes.json();
         const reply = n8nData.reply || n8nData.response || n8nData.message || n8nData.content;
         const rawRelatedProducts = n8nData.relatedProducts || [];
-        const relatedProducts = await enrichWithDbProducts(rawRelatedProducts);
+        let relatedProducts = await enrichWithDbProducts(rawRelatedProducts);
+        if (!relatedProducts.length && healthMatch.matchedProducts.length) {
+          relatedProducts = healthMatch.matchedProducts.slice(0, 8);
+        }
 
         if (conversationId && reply) {
           await saveMessages(conversationId, [
@@ -384,9 +500,10 @@ router.post("/chef-chat", async (req, res, next) => {
 
       // 2. Fallback to Gemini locally (existing code)
       const personalizationPrompt = `You are chatting with ${customerName} (First Name: ${firstName}). Always address them warmly by their name (${firstName}) in your greetings and cooking recommendations.`;
-      const systemPrompt = contextBlock
-        ? `${contextBlock}\n\n${personalizationPrompt}\n\n${CHEF_BEMS_PROMPT}`
-        : `${personalizationPrompt}\n\n${CHEF_BEMS_PROMPT}`;
+      const combinedContext = [contextBlock, healthMatch.promptBlock, personalizationPrompt, CHEF_BEMS_PROMPT]
+        .filter(Boolean)
+        .join("\n\n");
+      const systemPrompt = combinedContext;
 
       const cartContext =
         cartItems.length > 0
@@ -422,7 +539,12 @@ router.post("/chef-chat", async (req, res, next) => {
           `SELECT id, name, price, unit, stock FROM products
            WHERE COALESCE(stock, 100) > 0 ORDER BY name ASC LIMIT 100`,
         );
-        const relatedProducts = await matchProductsInReply(reply, productsResult.rows);
+        const extractedProducts = await matchProductsInReply(reply, productsResult.rows);
+        const mergedMap = new Map();
+        [...healthMatch.matchedProducts, ...extractedProducts].forEach((p) => {
+          if (p && p.id && !mergedMap.has(p.id)) mergedMap.set(p.id, p);
+        });
+        const relatedProducts = [...mergedMap.values()].slice(0, 8);
 
         const recipeBundle = relatedProducts.length > 0 ? {
           recipe_name: "Chef Bems Recommended Recipe Bundle",
@@ -964,6 +1086,54 @@ router.get("/recommendations", async (req, res, next) => {
   try {
     const result = await pool.query("SELECT * FROM admin_recommendations WHERE is_active = true ORDER BY priority DESC LIMIT 50");
     res.json({ status: "success", count: result.rows.length, recommendations: result.rows });
+  } catch (err) { next(err); }
+});
+
+// GET /api/ai/health-prescriptions ── Fetch health-condition food prescriptions for AI / n8n agents
+router.get("/health-prescriptions", async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const { search = "", condition = "" } = req.query;
+    const q = String(condition || search || "").trim();
+    const params = [];
+    let where = "WHERE is_active = true";
+    if (q) {
+      params.push(`%${q}%`);
+      where += ` AND (condition_name ILIKE $1 OR aliases ILIKE $1 OR recommended_foods ILIKE $1 OR summary ILIKE $1)`;
+    }
+    const rowsRes = await pool.query(
+      `SELECT * FROM health_prescriptions ${where} ORDER BY priority DESC, condition_name ASC LIMIT 50`,
+      params
+    );
+
+    const allIds = [
+      ...new Set(
+        rowsRes.rows.flatMap((r) =>
+          Array.isArray(r.recommended_product_ids)
+            ? r.recommended_product_ids.map((id) => parseInt(id, 10)).filter((id) => Number.isSafeInteger(id) && id > 0)
+            : []
+        )
+      ),
+    ];
+    const prodMap = new Map();
+    if (allIds.length) {
+      const prodRes = await pool.query(
+        `SELECT id, name, price, unit, stock, allow_backorder, image_url
+         FROM products WHERE id = ANY($1::int[]) AND status = 'active' AND available_for_sale = true`,
+        [allIds]
+      );
+      prodRes.rows.forEach((p) => prodMap.set(p.id, p));
+    }
+
+    const prescriptions = rowsRes.rows.map((r) => {
+      const ids = Array.isArray(r.recommended_product_ids) ? r.recommended_product_ids : [];
+      return {
+        ...r,
+        recommended_products: ids.map((id) => prodMap.get(parseInt(id, 10))).filter(Boolean),
+      };
+    });
+
+    res.json({ status: "success", count: prescriptions.length, prescriptions });
   } catch (err) { next(err); }
 });
 
