@@ -207,7 +207,7 @@ router.post("/checkout-intent", protect, validate(orderSchemas.createCheckoutInt
     }
 
     const rows = await client.query(
-      `SELECT id, name, price, stock, available_for_sale
+      `SELECT id, name, price, stock, available_for_sale, allow_backorder, track_inventory
        FROM products WHERE id = ANY($1::int[]) AND status = 'active' AND available_for_sale = true FOR UPDATE`,
       [[...requested.keys()]],
     );
@@ -220,7 +220,8 @@ router.post("/checkout-intent", protect, validate(orderSchemas.createCheckoutInt
         await client.query("ROLLBACK");
         return res.status(400).json({ message: `Product ${productId} is no longer available` });
       }
-      if (quantity > (product.stock ?? 0)) {
+      const canBackorder = product.allow_backorder === true || product.track_inventory === false;
+      if (!canBackorder && quantity > (product.stock ?? 0)) {
         await client.query("ROLLBACK");
         return res.status(400).json({ message: `Only ${product.stock ?? 0} of "${product.name}" left in stock` });
       }
@@ -510,7 +511,7 @@ router.post("/", protect, validate(orderSchemas.createOrder), async (req, res, n
 
     const productIds = [...requested.keys()];
     const productRows = await client.query(
-      `SELECT id, name, price, stock, available_for_sale, sku, barcode, unit
+      `SELECT id, name, price, stock, available_for_sale, allow_backorder, track_inventory, sku, barcode, unit
        FROM products WHERE id = ANY($1::int[]) AND status = 'active' AND available_for_sale = true FOR UPDATE`,
       [productIds],
     );
@@ -529,7 +530,8 @@ router.post("/", protect, validate(orderSchemas.createOrder), async (req, res, n
         return res.status(400).json({ message: `${p.name} is no longer available` });
       }
       const availableStock = p.stock ?? 0;
-      if (quantity > availableStock) {
+      const canBackorder = p.allow_backorder === true || p.track_inventory === false;
+      if (!canBackorder && quantity > availableStock) {
         await client.query("ROLLBACK");
         return res.status(400).json({
           message: `Only ${availableStock} of "${p.name}" left in stock`,

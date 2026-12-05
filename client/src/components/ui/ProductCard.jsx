@@ -5,7 +5,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { getNairaPrice } from "../../utils/currency";
 import { getProductImageByName } from "../../utils/productImages";
-import { recordOutOfStockDemand } from "../../utils/demandTracker";
+import { recordOutOfStockDemand, isProductBackorderable } from "../../utils/demandTracker";
 import RestockModal from "./RestockModal";
 
 /* ---------------- IMAGE HELPERS ---------------- */
@@ -88,7 +88,8 @@ export default function ProductCard({ product, index = 0 }) {
   const [restockOpen, setRestockOpen] = useState(false);
 
   const effectiveStock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
-  const isOutOfStock = effectiveStock === 0 || product.available_for_sale === false || product.status === "out_of_stock";
+  const canBackorder = isProductBackorderable(product);
+  const isOutOfStock = (effectiveStock === 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
   const isLowStock = effectiveStock > 0 && effectiveStock <= 5;
 
   const handleCardClick = () => {

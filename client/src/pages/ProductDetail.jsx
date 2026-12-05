@@ -12,7 +12,7 @@ import { getProductImage } from "../utils/productImages";
 import api from "../services/api";
 import { useResponsive } from "../hooks/useResponsive";
 import { getNairaPrice } from "../utils/currency";
-import { recordOutOfStockDemand } from "../utils/demandTracker";
+import { recordOutOfStockDemand, isProductBackorderable } from "../utils/demandTracker";
 import RestockModal from "../components/ui/RestockModal";
 
 export default function ProductDetail() {
@@ -165,7 +165,9 @@ export default function ProductDetail() {
     );
 
   const effectiveStock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
-  const isOutOfStock = effectiveStock <= 0 || product.available_for_sale === false || product.status === "out_of_stock";
+  const canBackorder = isProductBackorderable(product);
+  const isOutOfStock = (effectiveStock <= 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
+  const isOnDemand = effectiveStock <= 0 && canBackorder && product.available_for_sale !== false && product.status !== "out_of_stock";
 
   return (
     <PageWrapper>
@@ -351,11 +353,11 @@ export default function ProductDetail() {
               <span
                 style={{
                   fontSize: "14px",
-                  color: isOutOfStock ? "#DC2626" : "#2E7D32",
+                  color: isOutOfStock ? "#DC2626" : isOnDemand ? "#4F46E5" : "#2E7D32",
                   fontWeight: 700,
                 }}
               >
-                {isOutOfStock ? "| Presently Out of Stock" : "| In Stock"}
+                {isOutOfStock ? "| Presently Out of Stock" : isOnDemand ? "| Sourced on Demand (Pre-Order)" : "| In Stock"}
               </span>
             </div>
 
@@ -583,12 +585,13 @@ export default function ProductDetail() {
                   whileTap={{ scale: 0.9 }}
                   onClick={() =>
                     setQuantity((q) =>
-                      effectiveStock
+                      !canBackorder && effectiveStock
                         ? Math.min(q + 1, effectiveStock)
                         : q + 1,
                     )
                   }
                   disabled={
+                    !canBackorder &&
                     !!effectiveStock &&
                     quantity >= effectiveStock
                   }
@@ -599,11 +602,13 @@ export default function ProductDetail() {
                     border: "none",
                     backgroundColor: "#F57C00",
                     cursor:
+                      !canBackorder &&
                       !!effectiveStock &&
                       quantity >= effectiveStock
                         ? "not-allowed"
                         : "pointer",
                     opacity:
+                      !canBackorder &&
                       !!effectiveStock &&
                       quantity >= effectiveStock
                         ? 0.5
@@ -1140,8 +1145,8 @@ export default function ProductDetail() {
           </span>
           <button
             type="button"
-            onClick={() => setQuantity((q) => (effectiveStock ? Math.min(q + 1, effectiveStock) : q + 1))}
-            disabled={!!effectiveStock && quantity >= effectiveStock}
+            onClick={() => setQuantity((q) => (!canBackorder && effectiveStock ? Math.min(q + 1, effectiveStock) : q + 1))}
+            disabled={!canBackorder && !!effectiveStock && quantity >= effectiveStock}
             className="w-9 h-10 flex items-center justify-center font-bold text-white bg-[#143c2d] hover:bg-[#1a4e3b] disabled:opacity-40 active:scale-95 cursor-pointer"
             aria-label="Increase quantity"
           >

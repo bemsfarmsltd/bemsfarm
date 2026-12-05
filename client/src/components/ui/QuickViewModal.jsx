@@ -5,7 +5,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { getNairaPrice } from "../../utils/currency";
 import { getProductImage } from "../../utils/productImages";
-import { recordOutOfStockDemand } from "../../utils/demandTracker";
+import { recordOutOfStockDemand, isProductBackorderable } from "../../utils/demandTracker";
 import RestockModal from "./RestockModal";
 
 const CHEF_TIPS = {
@@ -48,7 +48,8 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
   const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
   const price = getNairaPrice(product.price);
-  const isOutOfStock = stock <= 0 || product.available_for_sale === false || product.status === "out_of_stock";
+  const canBackorder = isProductBackorderable(product);
+  const isOutOfStock = (stock <= 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
   const isLowStock = stock > 0 && stock <= 5;
   const isBemsOriginal = Boolean(
     product.name?.toLowerCase().includes("bems") ||
@@ -193,8 +194,8 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                     </span>
                     <button
                       type="button"
-                      disabled={qty >= stock}
-                      onClick={() => setQty((prev) => Math.min(stock, prev + 1))}
+                      disabled={!canBackorder && qty >= stock}
+                      onClick={() => setQty((prev) => (canBackorder || stock <= 0 ? prev + 1 : Math.min(stock, prev + 1)))}
                       className="flex h-8 w-8 items-center justify-center text-sm font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
                     >
                       +

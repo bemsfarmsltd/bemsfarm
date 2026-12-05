@@ -9,6 +9,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { recordCustomerSearch } from "../../utils/demandTracker";
 import { useTheme } from "../../context/ThemeContext";
 import logo from "../../assets/bemsfarms_logo.png";
 import api from "../../services/api";
@@ -94,6 +95,7 @@ function NavSearchBar() {
         const items = res.data?.products || res.data || [];
         setResults(items);
         setShowDrop(true);
+        recordCustomerSearch(val, items.length, "navbar_live");
       } catch {
         setResults([]);
       } finally {
@@ -105,6 +107,7 @@ function NavSearchBar() {
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!query.trim()) return;
+    recordCustomerSearch(query.trim(), results.length, "navbar_submit");
     setShowDrop(false);
     setExpanded(false);
     setQuery("");

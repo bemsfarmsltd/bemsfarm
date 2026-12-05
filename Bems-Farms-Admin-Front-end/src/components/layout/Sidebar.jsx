@@ -845,6 +845,7 @@ export default function Sidebar() {
                   <NavLink to="/customers/messages" className="dual-sub-link">Customer Messages</NavLink>
                   <NavLink to="/customers/broadcasts" className="dual-sub-link">Announcements</NavLink>
                   <NavLink to="/customers/demand" className="dual-sub-link">Product Demand</NavLink>
+                  <NavLink to="/customers/searches" className="dual-sub-link">Customer Searches</NavLink>
                 </>}
                 <NavLink to="/customers/activity" className={({ isActive }) => `dual-sub-link ${isActive ? 'active' : ''}`}>
                   <span>Customer Activity</span>

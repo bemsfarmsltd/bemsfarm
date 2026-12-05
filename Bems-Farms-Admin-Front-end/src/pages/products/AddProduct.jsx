@@ -72,6 +72,7 @@ const PRODUCT_IMPORT_FIELDS = [
   { key: 'low_stock_alert', label: 'Low Stock Alert', required: false, section: 'Pricing & Stock', example: '20' },
   { key: 'tax', label: 'Tax (%)', required: false, section: 'Advanced Settings', example: '0' },
   { key: 'available_for_sale', label: 'Available for Sale', required: false, section: 'Pricing & Stock', hint: 'yes | no', example: 'yes' },
+  { key: 'allow_backorder', label: 'Allow Pre-Order / Source on Demand', required: false, section: 'Pricing & Stock', hint: 'yes | no', example: 'no' },
   { key: 'status', label: 'Product Status', required: false, section: 'Advanced Settings', hint: 'active | inactive', example: 'active' },
   { key: 'return_policy', label: 'Return Policy', required: false, section: 'Advanced Settings', hint: 'no_return | 7days', example: 'no_return' },
   { key: 'expiry_date', label: 'Expiry Date', required: false, section: 'Advanced Settings', hint: 'YYYY-MM-DD', example: '2027-05-19' },
@@ -273,7 +274,7 @@ export default function AddProduct() {
 
   // Form State
   const [formData, setFormData] = useState({
-    name: '',
+    name: searchParams.get('name') || '',
     description: '',
     category_id: '',
     sub_category_id: '',
@@ -285,6 +286,7 @@ export default function AddProduct() {
     unit_price: '',
     cost_price: '',
     available_for_sale: true,
+    allow_backorder: false,
     stock_quantity: 10,
     low_stock_threshold: 5,
     sku: '',
@@ -358,6 +360,7 @@ export default function AddProduct() {
             unit_price: p.unit_price !== undefined ? String(p.unit_price) : '',
             cost_price: p.cost_price !== undefined ? String(p.cost_price) : '',
             available_for_sale: p.available_for_sale !== false,
+            allow_backorder: Boolean(p.allow_backorder),
             stock_quantity: p.stock !== undefined ? p.stock : (p.stock_quantity || 0),
             low_stock_threshold: p.low_stock_threshold !== undefined ? p.low_stock_threshold : 5,
             sku: p.sku || '',
@@ -552,6 +555,7 @@ export default function AddProduct() {
         unit_price: parseFloat(formData.unit_price),
         cost_price: formData.cost_price ? parseFloat(formData.cost_price) : 0,
         available_for_sale: formData.available_for_sale,
+        allow_backorder: formData.allow_backorder,
         stock_quantity: parseInt(formData.stock_quantity) || 0,
         low_stock_threshold: parseInt(formData.low_stock_threshold) || 5,
         track_inventory: formData.track_inventory,
@@ -952,6 +956,42 @@ export default function AddProduct() {
                           Available for Sale
                         </label>
                       </div>
+                    </div>
+
+                    <div className="col-md-6 pt-2">
+                      <div className="form-check form-switch fs-14">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          id="allowBackorder"
+                          checked={formData.allow_backorder}
+                          onChange={(e) => handleChange('allow_backorder', e.target.checked)}
+                        />
+                        <label className="form-check-label fw-medium ms-2" htmlFor="allowBackorder">
+                          Allow Pre-Order / Source on Demand (when Stock is 0)
+                        </label>
+                      </div>
+                      <small className="text-muted d-block mt-1">
+                        Turn ON to let customers order even when store stock is 0. Turn OFF to show &ldquo;Out of Stock / Waitlist&rdquo; only.
+                      </small>
+                    </div>
+
+                    <div className="col-md-6 pt-2">
+                      <div className="form-check form-switch fs-14">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          id="trackInventory"
+                          checked={formData.track_inventory}
+                          onChange={(e) => handleChange('track_inventory', e.target.checked)}
+                        />
+                        <label className="form-check-label fw-medium ms-2" htmlFor="trackInventory">
+                          Track Inventory
+                        </label>
+                      </div>
+                      <small className="text-muted d-block mt-1">
+                        Disable for always-available items without stock limits.
+                      </small>
                     </div>
                   </div>
                 </div>

@@ -18,6 +18,19 @@ const { notifyAdmin } = require("../services/notificationService");
 
 router.use(protect);
 
+let _backorderColReady = null;
+function ensureAllowBackorderColumn() {
+  if (!_backorderColReady) {
+    _backorderColReady = pool
+      .query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS allow_backorder BOOLEAN DEFAULT false`)
+      .catch((err) => {
+        _backorderColReady = null;
+        throw err;
+      });
+  }
+  return _backorderColReady;
+}
+
 // ── PRODUCT IMAGE UPLOAD STORAGE ────────────────────────────────
 function getProductImageDir() {
   const dir = fs.existsSync("/home/u649760923")
@@ -392,6 +405,7 @@ router.get("/", requireRole("superadmin", "manager", "admin", "kitchen_staff"), 
     );
     const total = parseInt(countRes.rows[0].count);
 
+    await ensureAllowBackorderColumn();
     params.push(parseInt(limit));
     params.push(offset);
 
@@ -404,7 +418,7 @@ router.get("/", requireRole("superadmin", "manager", "admin", "kitchen_staff"), 
         p.pcs_per_carton, p.carton_price, p.carton_barcode,
         p.carton_unit_name, p.piece_unit_name,
         p.pcs_per_mid_unit, p.mid_price, p.mid_barcode, p.mid_unit_name, p.carton_cost_price,
-        p.status, p.is_featured, p.available_for_sale,
+        p.status, p.is_featured, p.available_for_sale, p.allow_backorder,
         p.expiry_date, p.created_at, p.hsn_code, p.track_inventory,
         p.barcode_last_printed_at, p.carton_barcode_last_printed_at, p.mid_barcode_last_printed_at,
         p.carton_last_printed_copies, p.mid_last_printed_copies, p.piece_last_printed_copies,
@@ -1035,6 +1049,7 @@ router.post(
         cost_price,
         tax_rate,
         available_for_sale = true,
+        allow_backorder = false,
         stock_quantity = 0,
         low_stock_threshold = 10,
         track_inventory = true,
@@ -1146,20 +1161,21 @@ router.post(
             ).toFixed(2)
           : null;
 
+      await ensureAllowBackorderColumn();
       const result = await client.query(
         `
       INSERT INTO products (
         name, description, category_id, sub_category_id,
         unit_of_measure_id, unit, model_variant, tags,
         sku, unit_price, price, cost_price, margin_pct, tax_rate,
-        available_for_sale, stock, stock_quantity, low_stock_threshold,
+        available_for_sale, allow_backorder, stock, stock_quantity, low_stock_threshold,
         track_inventory, expiry_date, return_policy,
         status, store_id, barcode, hsn_code, video_url, image_url,
         pcs_per_carton, carton_price, carton_barcode, carton_unit_name, piece_unit_name,
         is_featured, created_by, created_at, updated_at
       ) VALUES (
         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$11,$12,$13,
-        $14,$15,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,
+        $14,$32,$15,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,
         $26,$27,$28,$29,$30,
         false,$31,NOW(),NOW()
       )
@@ -1197,6 +1213,7 @@ router.post(
           carton_unit_name?.trim() || 'Carton',
           piece_unit_name?.trim() || (unit || 'Piece'),
           req.user.id,
+          Boolean(allow_backorder),
         ],
       );
 
@@ -1363,6 +1380,7 @@ router.post(
     if (rows.length > 2000) {
       return res.status(400).json({ message: "Cannot import more than 2000 rows at once" });
     }
+    await ensureAllowBackorderColumn();
 
     let imported = 0;
     let updated = 0;
@@ -1491,6 +1509,7 @@ router.post(
             return fallback;
           };
           const availableForSale = parseYesNo(row.available_for_sale, true);
+          const allowBackorder = parseYesNo(row.allow_backorder, false);
           const trackInventory = true;
 
           const tagsArr = row.tags
@@ -1597,6 +1616,7 @@ router.post(
                    description = COALESCE($10, description),
                    status = COALESCE($11, status),
                    available_for_sale = $12,
+                   allow_backorder = COALESCE($34, allow_backorder),
                    track_inventory = $13,
                    model_variant = COALESCE($14, model_variant),
                    tags = COALESCE($15, tags),
@@ -1653,6 +1673,7 @@ router.post(
                 midBarcode,
                 midUnitName,
                 existingProduct.id,
+                row.allow_backorder !== undefined ? allowBackorder : null,
               ]
             );
 
@@ -1739,12 +1760,12 @@ router.post(
             `INSERT INTO products
                (name, sku, barcode, category_id, sub_category_id, brand_id, unit_of_measure_id,
                 unit_price, price, cost_price, carton_cost_price, stock, stock_quantity, unit, low_stock_threshold,
-                tax_rate, description, status, available_for_sale, track_inventory, model_variant,
+                tax_rate, description, status, available_for_sale, allow_backorder, track_inventory, model_variant,
                 tags, image_url, video_url, hsn_code, return_policy, expiry_date, created_by,
                 pcs_per_carton, carton_price, carton_barcode, carton_unit_name, piece_unit_name,
                 pcs_per_mid_unit, mid_price, mid_barcode, mid_unit_name,
                 created_at, updated_at)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8,$9,$10,$11,$11,$12,$13,$14,$15,$16,$17,$18,$19,
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8,$9,$10,$11,$11,$12,$13,$14,$15,$16,$17,$36,$18,$19,
                      $20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,NOW(),NOW())
              RETURNING id`,
             [
@@ -1783,6 +1804,7 @@ router.post(
               midPrice,
               midBarcode,
               midUnitName,
+              allowBackorder,
             ],
           );
           const newProdId = insRes.rows[0]?.id;
@@ -1886,6 +1908,7 @@ router.patch(
         cost_price,
         tax_rate,
         available_for_sale,
+        allow_backorder,
         stock_quantity,
         low_stock_threshold,
         track_inventory,
@@ -1974,6 +1997,7 @@ router.patch(
         }
       }
 
+      await ensureAllowBackorderColumn();
       const newUnitPrice = unit_price ? parseFloat(unit_price) : p.unit_price;
       const newCostPrice = cost_price ? parseFloat(cost_price) : p.cost_price;
       const newMargin =
@@ -1999,6 +2023,7 @@ router.patch(
         margin_pct          = $10,
         tax_rate            = COALESCE($11, tax_rate),
         available_for_sale  = COALESCE($12, available_for_sale),
+        allow_backorder     = COALESCE($35, allow_backorder),
         stock               = $13,
         stock_quantity      = $13,
         low_stock_threshold = COALESCE($14, low_stock_threshold),
@@ -2060,6 +2085,7 @@ router.patch(
           mid_unit_name || null,
           carton_cost_price !== undefined && carton_cost_price !== '' ? (parseFloat(carton_cost_price) || null) : null,
           req.params.id,
+          allow_backorder !== undefined ? Boolean(allow_backorder) : null,
         ],
       );
 

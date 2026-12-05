@@ -4,6 +4,32 @@ const LOCAL_STORAGE_KEY = "bf_oos_demand_clicks";
 const SUMMARY_STORAGE_KEY = "bf_oos_demand_summary";
 
 /**
+ * Whether a product with 0 stock can still be ordered (sourced on demand / backorderable)
+ */
+export function isProductBackorderable(product) {
+  if (!product) return false;
+  if (product.available_for_sale === false || product.status === "out_of_stock") return false;
+  return product.allow_backorder === true || product.track_inventory === false;
+}
+
+/**
+ * Log a customer search query for storefront demand & gap analytics (non-blocking)
+ */
+export async function recordCustomerSearch(query, resultsCount = 0, source = "shop") {
+  const clean = String(query || "").trim();
+  if (clean.length < 2) return;
+  try {
+    await api.post("/telemetry/search-log", {
+      query: clean.slice(0, 200),
+      resultsCount: Math.max(0, Number(resultsCount) || 0),
+      source,
+    });
+  } catch {
+    // Non-blocking telemetry
+  }
+}
+
+/**
  * Record a customer click / intent on an out-of-stock product
  * @param {Object} product - Product data object
  * @param {string} source - Where the click originated (e.g. "shop_page", "home_page", "quick_view")

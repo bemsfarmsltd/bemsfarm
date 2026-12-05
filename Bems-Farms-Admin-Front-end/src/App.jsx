@@ -1,6 +1,7 @@
 import CustomerMessages from './pages/customers/CustomerMessages'
 import CustomerBroadcasts from './pages/customers/CustomerBroadcasts'
 import ProductDemand from './pages/customers/ProductDemand'
+import CustomerSearches from './pages/customers/CustomerSearches'
 import GodEye from './pages/system/SystemAudit'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
@@ -264,6 +265,7 @@ function App() {
                 <Route path="/customers/messages" element={<CustomerMessages />} />
                 <Route path="/customers/broadcasts" element={<CustomerBroadcasts />} />
                 <Route path="/customers/demand" element={<ProductDemand />} />
+                <Route path="/customers/searches" element={<CustomerSearches />} />
               </Route>
               <Route path="/customers/:id"      element={<CustomerDetail />} />
               </Route>

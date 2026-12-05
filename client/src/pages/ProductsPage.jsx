@@ -8,7 +8,7 @@ import { useWishlist } from "../context/WishlistContext";
 import api from "../services/api";
 import { getNairaPrice } from "../utils/currency";
 import { getProductImage } from "../utils/productImages";
-import { recordOutOfStockDemand } from "../utils/demandTracker";
+import { recordOutOfStockDemand, recordCustomerSearch, isProductBackorderable } from "../utils/demandTracker";
 import QuickViewModal from "../components/ui/QuickViewModal";
 import RestockModal from "../components/ui/RestockModal";
 import Toast from "../components/ui/Toast";
@@ -175,7 +175,8 @@ export default function ProductsPage() {
   const handleAdd = (product, e) => {
     e?.stopPropagation();
     const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
-    if (stock === 0) {
+    const canBackorder = isProductBackorderable(product);
+    if (stock === 0 && !canBackorder) {
       recordOutOfStockDemand(product, "shop_page_add_button", user);
       setRestockProduct(product);
       setToast({
@@ -188,7 +189,9 @@ export default function ProductsPage() {
 
     addToCart(product);
     setToast({
-      message: `Added ${product.name} to basket`,
+      message: canBackorder && stock <= 0
+        ? `Added ${product.name} to basket (Sourced on demand)`
+        : `Added ${product.name} to basket`,
       type: "success",
     });
     setTimeout(() => setToast(null), 2500);
@@ -196,7 +199,8 @@ export default function ProductsPage() {
 
   const handleProductCardClick = (product) => {
     const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
-    if (stock === 0) {
+    const canBackorder = isProductBackorderable(product);
+    if (stock === 0 && !canBackorder) {
       recordOutOfStockDemand(product, "shop_page_card_click", user);
       setRestockProduct(product);
       setToast({
@@ -333,6 +337,16 @@ export default function ProductsPage() {
         return (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0);
       });
   }, [products, activeCat, search, sort, categories]);
+
+  useEffect(() => {
+    if (loading) return;
+    const clean = search.trim();
+    if (clean.length < 2) return;
+    const timer = setTimeout(() => {
+      recordCustomerSearch(clean, filtered.length, "shop_page");
+    }, 650);
+    return () => clearTimeout(timer);
+  }, [search, filtered.length, loading]);
 
   const cats = useMemo(() => {
     const names = new Set();
@@ -631,7 +645,9 @@ export default function ProductsPage() {
                   const cartQty = cart[product.id]?.quantity || 0;
                   const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
                   const price = getNairaPrice(product.price);
-                  const isOutOfStock = stock <= 0 || product.available_for_sale === false || product.status === "out_of_stock";
+                  const canBackorder = isProductBackorderable(product);
+                  const isOutOfStock = (stock <= 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
+                  const isOnDemand = stock <= 0 && canBackorder && product.available_for_sale !== false && product.status !== "out_of_stock";
                   const isLowStock = stock > 0 && stock <= 5;
                   const isBemsOriginal = Boolean(
                     product.name?.toLowerCase().includes("bems") ||
@@ -706,13 +722,25 @@ export default function ProductsPage() {
                           <span>Quick View</span>
                         </button>
 
-                        {isLowStock && (
+                        {isLowStock ? (
                           <div className="absolute bottom-2 left-2 pointer-events-none">
                             <span className="rounded-full bg-amber-500/95 px-2 py-0.5 text-[9px] font-extrabold text-white shadow-sm">
                               Only {stock} left
                             </span>
                           </div>
-                        )}
+                        ) : isOnDemand ? (
+                          <div className="absolute bottom-2 left-2 pointer-events-none">
+                            <span className="rounded-full bg-indigo-600/95 px-2 py-0.5 text-[9px] font-extrabold text-white shadow-sm">
+                              Sourced on Demand
+                            </span>
+                          </div>
+                        ) : isOutOfStock ? (
+                          <div className="absolute bottom-2 left-2 pointer-events-none">
+                            <span className="rounded-full bg-rose-600/95 px-2 py-0.5 text-[9px] font-extrabold text-white shadow-sm">
+                              Out of Stock
+                            </span>
+                          </div>
+                        ) : null}
                       </div>
 
                       <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
@@ -760,7 +788,7 @@ export default function ProductsPage() {
                               </span>
                               <button
                                 type="button"
-                                disabled={cartQty >= stock}
+                                disabled={!canBackorder && cartQty >= stock}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   updateQuantity(product.id, cartQty + 1);
