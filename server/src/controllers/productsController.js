@@ -19,9 +19,10 @@ const getProducts = async (req, res, next) => {
     // Default limit is generous enough to return the whole catalog as-is
     // today (existing client pages don't paginate yet) while still capping
     // response size and accepting page/limit once a client asks for them.
+    const hasLimit = req.query.limit !== undefined && req.query.limit !== "";
     const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(2500, Math.max(1, parseInt(req.query.limit) || 2500));
-    const offset = (page - 1) * limit;
+    const limit = hasLimit ? Math.max(1, parseInt(req.query.limit) || 200) : null;
+    const offset = hasLimit ? (page - 1) * limit : 0;
 
     let where = "WHERE p.status = 'active' AND p.available_for_sale = true";
     const params = [];
@@ -104,8 +105,8 @@ const getProducts = async (req, res, next) => {
        ) pr ON pr.product_id = p.id
        ${where}
        ${orderByClause}
-       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, limit, offset],
+       ${hasLimit ? `LIMIT $${params.length + 1} OFFSET $${params.length + 2}` : ""}`,
+      hasLimit ? [...params, limit, offset] : params,
     );
 
     const products = result.rows.map(stripPrivateProductFields);
@@ -130,7 +131,7 @@ const getProducts = async (req, res, next) => {
       count: products.length,
       total,
       page,
-      pages: Math.ceil(total / limit),
+      pages: hasLimit ? Math.ceil(total / limit) : 1,
     });
   } catch (error) {
     next(error);
