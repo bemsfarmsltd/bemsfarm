@@ -31,7 +31,7 @@ async function markSeedApplied(key) {
 
 async function seedHealthPrescriptions() {
   await ensureHealthPrescriptionsSchema();
-  if (await isSeedApplied("health_prescriptions_v1")) return { inserted: 0, skipped: "already_seeded" };
+  if (await isSeedApplied("health_prescriptions_v2")) return { inserted: 0, skipped: "already_seeded" };
   const seedPath = path.join(__dirname, "data", "health_prescriptions_seed.json");
   if (!fs.existsSync(seedPath)) return { inserted: 0 };
 
@@ -83,7 +83,7 @@ async function seedHealthPrescriptions() {
     inserted++;
   }
 
-  await markSeedApplied("health_prescriptions_v1");
+  await markSeedApplied("health_prescriptions_v2");
   return { inserted };
 }
 
