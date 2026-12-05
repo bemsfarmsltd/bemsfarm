@@ -468,9 +468,9 @@ if (process.env.NODE_ENV !== "test" && process.env.SKIP_NUTRITION_SEED !== "true
   const { seedNutritionData } = require("./db/seedNutritionData");
   seedNutritionData()
     .then((res) => {
-      if (res?.healthPrescriptions?.inserted || res?.meals?.insertedMeals) {
+      if (res?.healthPrescriptions?.inserted || res?.meals?.insertedMeals || res?.catalog?.insertedProducts) {
         console.log(
-          `🥗 Seeded nutrition data: +${res.healthPrescriptions.inserted} health prescriptions, +${res.meals.insertedMeals} meals (+${res.meals.insertedIngredients} ingredients)`
+          `🥗 Seeded nutrition data: +${res.healthPrescriptions.inserted} health prescriptions, +${res.meals.insertedMeals} meals, +${res.catalog?.insertedProducts || 0} catalog items`
         );
       }
     })

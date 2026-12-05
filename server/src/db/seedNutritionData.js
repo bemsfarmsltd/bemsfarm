@@ -11,6 +11,34 @@ function slugify(str) {
     .slice(0, 60);
 }
 
+function ean13Checksum(code12) {
+  const digits = String(code12).padStart(12, "0").split("").map(Number);
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += i % 2 === 0 ? digits[i] : digits[i] * 3;
+  const mod = sum % 10;
+  return mod === 0 ? 0 : 10 - mod;
+}
+
+function makeBarcode(catId, seq) {
+  const catPad = String(catId || 1).padStart(3, "0").slice(-3);
+  const seqPad = String(seq).padStart(6, "0").slice(-6);
+  const code12 = `615${catPad}${seqPad}`;
+  return `${code12}${ean13Checksum(code12)}`;
+}
+
+async function getOrCreateCategory(name) {
+  const existing = await pool.query(
+    "SELECT id FROM categories WHERE LOWER(TRIM(name)) = LOWER(TRIM($1)) LIMIT 1",
+    [name]
+  );
+  if (existing.rows.length) return existing.rows[0].id;
+  const ins = await pool.query(
+    "INSERT INTO categories (name, status, created_at) VALUES ($1, 'active', NOW()) RETURNING id",
+    [name]
+  );
+  return ins.rows[0].id;
+}
+
 async function isSeedApplied(key) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS system_seed_flags (
@@ -170,10 +198,84 @@ async function seedNigerianMeals() {
   return { insertedMeals, insertedIngredients };
 }
 
+async function seedCatalogItems() {
+  if (await isSeedApplied("catalog_items_v1")) return { insertedProducts: 0, skipped: "already_seeded" };
+  const seedPath = path.join(__dirname, "data", "catalog_items_seed.json");
+  if (!fs.existsSync(seedPath)) return { insertedProducts: 0 };
+
+  await pool.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS allow_backorder BOOLEAN DEFAULT false`);
+
+  const [ingCatId, kitCatId, existingProdRes] = await Promise.all([
+    getOrCreateCategory("Fresh Produce & Ingredients"),
+    getOrCreateCategory("Chef Bems Recipe Kits"),
+    pool.query("SELECT LOWER(TRIM(name)) AS key, sku, barcode FROM products"),
+  ]);
+
+  const existingNames = new Set(existingProdRes.rows.map((r) => r.key).filter(Boolean));
+  const existingSkus = new Set(existingProdRes.rows.map((r) => r.sku).filter(Boolean));
+  const existingBarcodes = new Set(existingProdRes.rows.map((r) => r.barcode).filter(Boolean));
+
+  const items = JSON.parse(fs.readFileSync(seedPath, "utf8"));
+  let insertedProducts = 0;
+  let seq = Math.floor(Date.now() % 900000) + 100000;
+
+  for (const item of items) {
+    const cleanName = String(item.name || "").trim();
+    if (!cleanName || existingNames.has(cleanName.toLowerCase())) continue;
+    existingNames.add(cleanName.toLowerCase());
+
+    const catId = item.kind === "recipe_kit" ? kitCatId : ingCatId;
+    const prefix = cleanName.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 4) || "BEMS";
+    let sku = `${prefix}-${String(catId).padStart(2, "0")}-${seq % 10000}`;
+    while (existingSkus.has(sku)) {
+      seq++;
+      sku = `${prefix}-${String(catId).padStart(2, "0")}-${seq % 100000}`;
+    }
+    existingSkus.add(sku);
+
+    let barcode = makeBarcode(catId, seq++);
+    while (existingBarcodes.has(barcode)) {
+      barcode = makeBarcode(catId, seq++);
+    }
+    existingBarcodes.add(barcode);
+
+    try {
+      await pool.query(
+        `INSERT INTO products (
+           name, description, category_id, unit, sku, barcode,
+           unit_price, price, stock, stock_quantity, low_stock_threshold,
+           available_for_sale, allow_backorder, track_inventory, status,
+           is_featured, created_at, updated_at
+         ) VALUES (
+           $1, $2, $3, $4, $5, $6,
+           0, 0, 0, 0, 5,
+           false, true, true, 'active',
+           false, NOW(), NOW()
+         )`,
+        [
+          cleanName.slice(0, 180),
+          item.description ? String(item.description).slice(0, 500) : null,
+          catId,
+          String(item.unit || "unit").slice(0, 25),
+          sku,
+          barcode,
+        ]
+      );
+      insertedProducts++;
+    } catch (err) {
+      console.warn(`[seedCatalogItems] Skipped "${cleanName}":`, err.message);
+    }
+  }
+
+  await markSeedApplied("catalog_items_v1");
+  return { insertedProducts };
+}
+
 async function seedNutritionData() {
   const hp = await seedHealthPrescriptions();
   const meals = await seedNigerianMeals();
-  return { healthPrescriptions: hp, meals };
+  const catalog = await seedCatalogItems();
+  return { healthPrescriptions: hp, meals, catalog };
 }
 
-module.exports = { seedNutritionData, seedHealthPrescriptions, seedNigerianMeals };
+module.exports = { seedNutritionData, seedHealthPrescriptions, seedNigerianMeals, seedCatalogItems };
