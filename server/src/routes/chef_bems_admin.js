@@ -1163,6 +1163,43 @@ router.delete("/health-prescriptions/:id", AI_MANAGE_ROLES, async (req, res, nex
   } catch (err) { next(err); }
 });
 
+router.get("/customer-prescriptions", AI_ROLES, async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const { search = "" } = req.query;
+    const params = [];
+    let where = "WHERE chp.is_active = true";
+    if (search.trim()) {
+      params.push(`%${search.trim()}%`);
+      where += ` AND (chp.condition_name ILIKE $1 OR chp.recommended_foods ILIKE $1 OR u.name ILIKE $1 OR u.email ILIKE $1)`;
+    }
+    const rowsRes = await pool.query(
+      `SELECT chp.*, u.name AS customer_name, u.email AS customer_email, u.phone AS customer_phone
+       FROM customer_health_prescriptions chp
+       LEFT JOIN users u ON u.id = chp.user_id
+       ${where}
+       ORDER BY chp.last_prescribed_at DESC
+       LIMIT 150`,
+      params
+    );
+    res.json({ prescriptions: rowsRes.rows, total: rowsRes.rows.length });
+  } catch (err) { next(err); }
+});
+
+router.delete("/customer-prescriptions/:id", AI_MANAGE_ROLES, async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const result = await pool.query(
+      "DELETE FROM customer_health_prescriptions WHERE id = $1 RETURNING id",
+      [req.params.id]
+    );
+    if (!result.rows.length) {
+      return res.status(404).json({ message: "Customer prescription not found" });
+    }
+    res.json({ message: "Customer prescription deleted" });
+  } catch (err) { next(err); }
+});
+
 module.exports = router;
 
 

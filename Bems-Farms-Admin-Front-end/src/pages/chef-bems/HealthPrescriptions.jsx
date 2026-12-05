@@ -69,6 +69,8 @@ function Modal({ show, onClose, title, children, maxWidth = 760 }) {
 
 export default function HealthPrescriptions() {
   const [rows, setRows] = useState([])
+  const [customerRows, setCustomerRows] = useState([])
+  const [activeTab, setActiveTab] = useState('rules') // 'rules' | 'customers'
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -81,11 +83,18 @@ export default function HealthPrescriptions() {
 
   const load = useCallback(() => {
     setLoading(true)
-    api
-      .get('/admin/chef-bems/health-prescriptions', {
+    Promise.all([
+      api.get('/admin/chef-bems/health-prescriptions', {
         params: { search: search || undefined },
+      }),
+      api.get('/admin/chef-bems/customer-prescriptions', {
+        params: { search: search || undefined },
+      }),
+    ])
+      .then(([rulesRes, custRes]) => {
+        setRows(rulesRes.data?.prescriptions || [])
+        setCustomerRows(custRes.data?.prescriptions || [])
       })
-      .then((res) => setRows(res.data?.prescriptions || []))
       .catch(() => toast.error('Failed to load health prescriptions'))
       .finally(() => setLoading(false))
   }, [search])
@@ -213,7 +222,7 @@ export default function HealthPrescriptions() {
             type="search"
             className="form-control"
             style={{ width: 240 }}
-            placeholder="Search condition or food..."
+            placeholder="Search condition or customer..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -223,9 +232,77 @@ export default function HealthPrescriptions() {
         </div>
       </div>
 
+      {/* Tabs */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          className={`btn btn-sm fw-semibold ${activeTab === 'rules' ? 'btn-dark' : 'btn-outline-secondary'}`}
+          onClick={() => setActiveTab('rules')}
+        >
+          Condition Rules ({rows.length})
+        </button>
+        <button
+          type="button"
+          className={`btn btn-sm fw-semibold ${activeTab === 'customers' ? 'btn-dark' : 'btn-outline-secondary'}`}
+          onClick={() => setActiveTab('customers')}
+        >
+          Saved Customer Prescriptions ({customerRows.length})
+        </button>
+      </div>
+
       {/* Table Card */}
       <div className="card border-0 shadow-sm">
         <div className="table-responsive">
+          {activeTab === 'customers' ? (
+            <table className="table table-hover align-middle mb-0">
+              <thead className="table-light">
+                <tr>
+                  <th>Customer</th>
+                  <th>Condition</th>
+                  <th>Prescribed Foods</th>
+                  <th>Last Advice Snapshot</th>
+                  <th>Source &amp; Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={5} className="text-center py-5 text-muted">
+                      Loading saved customer prescriptions...
+                    </td>
+                  </tr>
+                ) : customerRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="text-center py-5 text-muted">
+                      No customer health prescriptions saved yet. When customers ask Chef Bems about a health condition, it is automatically saved here for future memory.
+                    </td>
+                  </tr>
+                ) : (
+                  customerRows.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <div className="fw-bold text-dark">{c.customer_name || `User #${c.user_id}`}</div>
+                        <div className="text-muted" style={{ fontSize: 12 }}>{c.customer_email || ''}</div>
+                      </td>
+                      <td>
+                        <span className="badge bg-success-subtle text-success fw-semibold">{c.condition_name}</span>
+                      </td>
+                      <td style={{ maxWidth: 260, fontSize: 13 }}>{c.recommended_foods || '—'}</td>
+                      <td style={{ maxWidth: 320, fontSize: 12 }} className="text-muted">
+                        {c.ai_advice_snapshot ? `${c.ai_advice_snapshot.slice(0, 140)}${c.ai_advice_snapshot.length > 140 ? '…' : ''}` : '—'}
+                      </td>
+                      <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+                        <span className="badge bg-light text-dark border me-1">{c.source || 'chef_bems'}</span>
+                        <div className="text-muted mt-1">
+                          {c.last_prescribed_at ? new Date(c.last_prescribed_at).toLocaleString('en-NG') : '—'}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          ) : (
           <table className="table table-hover align-middle mb-0">
             <thead className="table-light">
               <tr>
@@ -314,6 +391,7 @@ export default function HealthPrescriptions() {
               )}
             </tbody>
           </table>
+          )}
         </div>
       </div>
 

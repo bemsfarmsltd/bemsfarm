@@ -220,7 +220,7 @@ async function upsertOnboarding(userId, data = {}) {
 // ════════════════════════════════════════════════════════════════════════════
 async function buildContextString(userId) {
   try {
-    const [userRow, ctxRow, onbRow, recentActivity, convSummaries] = await Promise.all([
+    const [userRow, ctxRow, onbRow, recentActivity, convSummaries, savedHpRow] = await Promise.all([
       pool.query("SELECT id, name, email, phone, role FROM users WHERE id=$1", [userId]),
       pool.query("SELECT * FROM ai_user_context WHERE user_id=$1", [userId]),
       pool.query("SELECT * FROM ai_onboarding_data WHERE user_id=$1", [userId]),
@@ -240,11 +240,20 @@ async function buildContextString(userId) {
         WHERE user_id=$1 AND summary IS NOT NULL AND archived=false
         ORDER BY created_at DESC LIMIT 3
       `, [userId]),
+
+      // Saved customer health conditions & prescriptions (safe if table not created yet)
+      pool.query(`
+        SELECT condition_name, recommended_foods, foods_to_avoid, meal_suggestions, preparation_tips, last_prescribed_at
+        FROM customer_health_prescriptions
+        WHERE user_id=$1 AND is_active=true
+        ORDER BY last_prescribed_at DESC LIMIT 6
+      `, [userId]).catch(() => ({ rows: [] })),
     ]);
 
     const u = userRow.rows[0];
     const ctx = ctxRow.rows[0];
     const onb = onbRow.rows[0];
+    const savedPrescriptions = savedHpRow?.rows || [];
 
     if (!u && !ctx && !onb) return null;
 
@@ -293,6 +302,18 @@ async function buildContextString(userId) {
 
       const lastSummary = convSummaries.rows[0]?.summary;
       if (lastSummary) lines.push(`Last conversation summary: ${lastSummary.slice(0, 200)}`);
+    }
+
+    if (savedPrescriptions.length) {
+      lines.push("─── SAVED CUSTOMER HEALTH PROFILE & PRESCRIPTIONS (Remember across all chats) ───");
+      savedPrescriptions.forEach((hp) => {
+        const parts = [`Condition: ${hp.condition_name}`];
+        if (hp.recommended_foods) parts.push(`Recommended: ${hp.recommended_foods}`);
+        if (hp.foods_to_avoid) parts.push(`Avoid: ${hp.foods_to_avoid}`);
+        if (hp.meal_suggestions) parts.push(`Meals: ${hp.meal_suggestions}`);
+        lines.push(parts.join(" | "));
+      });
+      lines.push("Always respect the customer's saved health conditions above when suggesting meals or ingredients, even if they don't re-mention the condition.");
     }
 
     lines.push("─── (Use the above to personalize your response. Do not repeat this block to the user.) ───");

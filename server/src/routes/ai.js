@@ -262,6 +262,74 @@ async function loadAndMatchHealthPrescriptions(message, history = []) {
   }
 }
 
+async function getSavedCustomerHealthPrescriptions(userId) {
+  if (!userId) return [];
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const res = await pool.query(
+      `SELECT id, prescription_id, condition_name, recommended_foods, recommended_product_ids,
+              foods_to_avoid, meal_suggestions, preparation_tips, ai_advice_snapshot, source, last_prescribed_at
+       FROM customer_health_prescriptions
+       WHERE user_id = $1 AND is_active = true
+       ORDER BY last_prescribed_at DESC LIMIT 10`,
+      [userId]
+    );
+    return res.rows || [];
+  } catch (err) {
+    console.warn("⚠️ Failed to load saved customer prescriptions:", err.message);
+    return [];
+  }
+}
+
+async function saveCustomerHealthPrescriptions(userId, matchedPrescriptions = [], replyText = "", source = "chef_bems") {
+  if (!userId || !Array.isArray(matchedPrescriptions) || !matchedPrescriptions.length) return;
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const snapshot = String(replyText || "").trim().slice(0, 2000);
+    for (const p of matchedPrescriptions) {
+      const productIds = Array.isArray(p.recommended_products)
+        ? p.recommended_products.map((item) => item.id).filter(Boolean)
+        : [];
+      await pool.query(
+        `INSERT INTO customer_health_prescriptions (
+           user_id, prescription_id, condition_name, recommended_foods, recommended_product_ids,
+           foods_to_avoid, meal_suggestions, preparation_tips, ai_advice_snapshot, source, is_active, last_prescribed_at
+         ) VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,true,NOW())
+         ON CONFLICT (user_id, condition_name) DO UPDATE SET
+           prescription_id = COALESCE(EXCLUDED.prescription_id, customer_health_prescriptions.prescription_id),
+           recommended_foods = EXCLUDED.recommended_foods,
+           recommended_product_ids = EXCLUDED.recommended_product_ids,
+           foods_to_avoid = EXCLUDED.foods_to_avoid,
+           meal_suggestions = EXCLUDED.meal_suggestions,
+           preparation_tips = EXCLUDED.preparation_tips,
+           ai_advice_snapshot = CASE WHEN EXCLUDED.ai_advice_snapshot <> '' THEN EXCLUDED.ai_advice_snapshot ELSE customer_health_prescriptions.ai_advice_snapshot END,
+           source = EXCLUDED.source,
+           is_active = true,
+           last_prescribed_at = NOW(),
+           updated_at = NOW()`,
+        [
+          userId,
+          p.id || null,
+          p.condition_name,
+          p.recommended_foods || "",
+          JSON.stringify(productIds),
+          p.foods_to_avoid || "",
+          p.meal_suggestions || "",
+          p.preparation_tips || "",
+          snapshot,
+          source,
+        ]
+      );
+    }
+    trackActivity(userId, "health_prescription_saved", {
+      entityType: "health_prescription",
+      metadata: { conditions: matchedPrescriptions.map((m) => m.condition_name) },
+    });
+  } catch (err) {
+    console.warn("⚠️ Failed to save customer health prescription:", err.message);
+  }
+}
+
 async function enrichWithDbProducts(items) {
   if (!Array.isArray(items) || items.length === 0) return items;
   try {
@@ -356,7 +424,10 @@ router.post("/chef-chat", async (req, res, next) => {
     }
 
     let contextBlock = await buildContextString(user.id);
-    const healthMatch = await loadAndMatchHealthPrescriptions(message, history);
+    const [healthMatch, savedHealthPrescriptions] = await Promise.all([
+      loadAndMatchHealthPrescriptions(message, history),
+      getSavedCustomerHealthPrescriptions(user.id),
+    ]);
     const customerId = user.id;
     const customerEmail = user.email;
     const customerName = user.name || req.body.name || "Valued Customer";
@@ -415,6 +486,7 @@ router.post("/chef-chat", async (req, res, next) => {
           userPreferences,
           healthPrescriptions: healthMatch.matchedPrescriptions,
           healthPrescriptionContext: healthMatch.promptBlock || null,
+          savedHealthPrescriptions,
         }),
         signal: AbortSignal.timeout(N8N_TIMEOUT_MS), // 5 minutes timeout
       });
@@ -435,6 +507,10 @@ router.post("/chef-chat", async (req, res, next) => {
           ]);
           maybeSummarizeConversation(conversationId, callGeminiRaw);
           maybeTitleConversation(conversationId, message, callGeminiRaw);
+        }
+
+        if (healthMatch.matchedPrescriptions.length && reply) {
+          await saveCustomerHealthPrescriptions(user.id, healthMatch.matchedPrescriptions, reply, "n8n");
         }
 
         // Record audit
@@ -533,6 +609,10 @@ router.post("/chef-chat", async (req, res, next) => {
           ]);
           maybeSummarizeConversation(conversationId, callGeminiRaw);
           maybeTitleConversation(conversationId, message, callGeminiRaw);
+        }
+
+        if (healthMatch.matchedPrescriptions.length && reply) {
+          await saveCustomerHealthPrescriptions(user.id, healthMatch.matchedPrescriptions, reply, "gemini");
         }
 
         const productsResult = await pool.query(

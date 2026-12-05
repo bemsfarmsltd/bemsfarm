@@ -16,6 +16,7 @@ const router  = express.Router();
 const pool    = require("../db/pool");
 const { protect, requireRole } = require("../middleware/authMiddleware");
 const { clampLimit } = require("../utils/pagination");
+const { ensureHealthPrescriptionsSchema } = require("../db/healthPrescriptionsSchema");
 const {
   upsertContext,
   upsertOnboarding,
@@ -320,6 +321,37 @@ router.patch("/conversations/:id", async (req, res, next) => {
     );
     if (!result.rows.length) return res.status(404).json({ message: "Conversation not found" });
     res.json({ conversation: result.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET SAVED CUSTOMER HEALTH PRESCRIPTIONS  ──  GET /api/ai/context/health-prescriptions
+router.get("/health-prescriptions", async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const result = await pool.query(
+      `SELECT * FROM customer_health_prescriptions
+       WHERE user_id=$1 AND is_active=true
+       ORDER BY last_prescribed_at DESC LIMIT 20`,
+      [req.user.id]
+    );
+    res.json({ prescriptions: result.rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// REMOVE A SAVED CUSTOMER HEALTH PRESCRIPTION  ──  DELETE /api/ai/context/health-prescriptions/:id
+router.delete("/health-prescriptions/:id", async (req, res, next) => {
+  try {
+    await ensureHealthPrescriptionsSchema();
+    const result = await pool.query(
+      "DELETE FROM customer_health_prescriptions WHERE id=$1 AND user_id=$2 RETURNING id",
+      [req.params.id, req.user.id]
+    );
+    if (!result.rows.length) return res.status(404).json({ message: "Saved prescription not found" });
+    res.json({ message: "Saved health prescription removed" });
   } catch (err) {
     next(err);
   }
