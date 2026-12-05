@@ -464,6 +464,21 @@ initCrmTables()
     console.warn("CRM tables startup notice (will retry on query):", err.message?.slice(0, 120));
   });
 
+if (process.env.NODE_ENV !== "test" && process.env.SKIP_NUTRITION_SEED !== "true") {
+  const { seedNutritionData } = require("./db/seedNutritionData");
+  seedNutritionData()
+    .then((res) => {
+      if (res?.healthPrescriptions?.inserted || res?.meals?.insertedMeals) {
+        console.log(
+          `🥗 Seeded nutrition data: +${res.healthPrescriptions.inserted} health prescriptions, +${res.meals.insertedMeals} meals (+${res.meals.insertedIngredients} ingredients)`
+        );
+      }
+    })
+    .catch((err) => {
+      console.warn("Nutrition seed notice (non-fatal):", err.message?.slice(0, 120));
+    });
+}
+
 // ── Global Process Safety & Crash Shields ────────────────────────────
 process.on("unhandledRejection", (reason, promise) => {
   console.error("💥 SYSTEM NOTICE: Unhandled Rejection at:", promise, "reason:", reason);
