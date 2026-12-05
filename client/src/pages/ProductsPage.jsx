@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import PageWrapper from "../components/layout/PageWrapper";
@@ -138,6 +138,8 @@ export default function ProductsPage() {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [restockProduct, setRestockProduct] = useState(null);
   const [toast, setToast] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(40);
+  const loadMoreRef = useRef(null);
 
   const loadData = () => {
     setLoading(true);
@@ -355,6 +357,25 @@ export default function ProductsPage() {
     }, 650);
     return () => clearTimeout(timer);
   }, [search, filteredProducts.length, loading]);
+
+  useEffect(() => {
+    setVisibleCount(40);
+  }, [activeCat, search, sort, onlyInStock]);
+
+  useEffect(() => {
+    const el = loadMoreRef.current;
+    if (!el || visibleCount >= filteredProducts.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + 40, filteredProducts.length));
+        }
+      },
+      { rootMargin: "400px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visibleCount, filteredProducts.length]);
 
   const cats = useMemo(() => {
     const names = new Set();
@@ -647,8 +668,9 @@ export default function ProductsPage() {
                 </button>
               </div>
             ) : (
+              <>
               <div className="bf-product-grid">
-                {filteredProducts.map((product, index) => {
+                {filteredProducts.slice(0, visibleCount).map((product, index) => {
                   const isFavorite = isSaved(product.id);
                   const cartQty = cart[product.id]?.quantity || 0;
                   const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
@@ -844,6 +866,22 @@ export default function ProductsPage() {
                   );
                 })}
               </div>
+
+              {visibleCount < filteredProducts.length && (
+                <div ref={loadMoreRef} className="mt-8 flex flex-col items-center justify-center gap-3 py-4">
+                  <p className="text-xs font-semibold text-slate-500">
+                    Showing {Math.min(visibleCount, filteredProducts.length)} of {filteredProducts.length} products
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => Math.min(prev + 40, filteredProducts.length))}
+                    className="rounded-full border border-[#143c2d]/30 bg-white px-6 py-2.5 text-xs font-extrabold text-[#143c2d] shadow-xs hover:bg-[#143c2d] hover:text-white transition cursor-pointer"
+                  >
+                    Load More ({filteredProducts.length - visibleCount} remaining)
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </div>
         </section>
