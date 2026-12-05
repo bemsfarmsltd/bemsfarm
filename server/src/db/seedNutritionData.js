@@ -242,12 +242,12 @@ async function seedCatalogItems() {
     try {
       await pool.query(
         `INSERT INTO products (
-           name, description, category_id, unit, sku, barcode,
+           name, description, category_id, unit, sku, barcode, image_url,
            unit_price, price, stock, stock_quantity, low_stock_threshold,
            available_for_sale, allow_backorder, track_inventory, status,
            is_featured, created_at, updated_at
          ) VALUES (
-           $1, $2, $3, $4, $5, $6,
+           $1, $2, $3, $4, $5, $6, $7,
            0, 0, 0, 0, 5,
            false, true, true, 'active',
            false, NOW(), NOW()
@@ -259,6 +259,7 @@ async function seedCatalogItems() {
           String(item.unit || "unit").slice(0, 25),
           sku,
           barcode,
+          item.image_url || null,
         ]
       );
       insertedProducts++;
@@ -271,11 +272,34 @@ async function seedCatalogItems() {
   return { insertedProducts };
 }
 
+async function syncCatalogImages() {
+  if (await isSeedApplied("catalog_images_v1")) return { updatedImages: 0, skipped: "already_seeded" };
+  const seedPath = path.join(__dirname, "data", "catalog_items_seed.json");
+  if (!fs.existsSync(seedPath)) return { updatedImages: 0 };
+
+  const items = JSON.parse(fs.readFileSync(seedPath, "utf8")).filter((i) => i.image_url);
+  let updatedImages = 0;
+  for (const item of items) {
+    const res = await pool.query(
+      `UPDATE products
+       SET image_url = $1, updated_at = NOW()
+       WHERE LOWER(TRIM(name)) = LOWER(TRIM($2))
+         AND (image_url IS NULL OR TRIM(image_url) = '')`,
+      [item.image_url, item.name]
+    );
+    updatedImages += res.rowCount || 0;
+  }
+
+  await markSeedApplied("catalog_images_v1");
+  return { updatedImages };
+}
+
 async function seedNutritionData() {
   const hp = await seedHealthPrescriptions();
   const meals = await seedNigerianMeals();
   const catalog = await seedCatalogItems();
-  return { healthPrescriptions: hp, meals, catalog };
+  const images = await syncCatalogImages();
+  return { healthPrescriptions: hp, meals, catalog, images };
 }
 
-module.exports = { seedNutritionData, seedHealthPrescriptions, seedNigerianMeals, seedCatalogItems };
+module.exports = { seedNutritionData, seedHealthPrescriptions, seedNigerianMeals, seedCatalogItems, syncCatalogImages };
