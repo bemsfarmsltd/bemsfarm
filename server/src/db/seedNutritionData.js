@@ -11,8 +11,27 @@ function slugify(str) {
     .slice(0, 60);
 }
 
+async function isSeedApplied(key) {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS system_seed_flags (
+      key VARCHAR(100) PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  const res = await pool.query("SELECT 1 FROM system_seed_flags WHERE key = $1", [key]);
+  return res.rowCount > 0;
+}
+
+async function markSeedApplied(key) {
+  await pool.query(
+    "INSERT INTO system_seed_flags (key) VALUES ($1) ON CONFLICT (key) DO NOTHING",
+    [key]
+  );
+}
+
 async function seedHealthPrescriptions() {
   await ensureHealthPrescriptionsSchema();
+  if (await isSeedApplied("health_prescriptions_v1")) return { inserted: 0, skipped: "already_seeded" };
   const seedPath = path.join(__dirname, "data", "health_prescriptions_seed.json");
   if (!fs.existsSync(seedPath)) return { inserted: 0 };
 
@@ -64,6 +83,7 @@ async function seedHealthPrescriptions() {
     inserted++;
   }
 
+  await markSeedApplied("health_prescriptions_v1");
   return { inserted };
 }
 
@@ -77,6 +97,9 @@ async function seedNigerianMeals() {
   );
   if (!tblCheck.rows[0]?.m || !tblCheck.rows[0]?.mi) {
     return { insertedMeals: 0, insertedIngredients: 0, skipped: "meals tables not initialized" };
+  }
+  if (await isSeedApplied("nigerian_meals_v1")) {
+    return { insertedMeals: 0, insertedIngredients: 0, skipped: "already_seeded" };
   }
 
   const existingRes = await pool.query("SELECT LOWER(TRIM(meal_name)) AS key FROM meals");
@@ -143,6 +166,7 @@ async function seedNigerianMeals() {
     }
   }
 
+  await markSeedApplied("nigerian_meals_v1");
   return { insertedMeals, insertedIngredients };
 }
 
