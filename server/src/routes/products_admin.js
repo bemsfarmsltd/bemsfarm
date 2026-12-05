@@ -1366,6 +1366,79 @@ router.post(
 // Accepts rows already mapped client-side to the target field names
 // (see Bems-Farms-Admin-Front-end BulkImport.jsx). Each row is inserted
 // independently so one bad row doesn't roll back the rest of the batch.
+// ── POST /api/admin/products/bulk-availability ────────────────────────
+router.post(
+  "/bulk-availability",
+  requireRole("superadmin", "admin", "manager"),
+  async (req, res, next) => {
+    try {
+      await ensureAllowBackorderColumn();
+      const {
+        scope = "all",
+        category_id = null,
+        product_ids = [],
+        available_for_sale,
+        allow_backorder,
+        only_out_of_stock = false,
+      } = req.body;
+
+      if (available_for_sale === undefined && allow_backorder === undefined) {
+        return res.status(400).json({ message: "Provide available_for_sale or allow_backorder to update" });
+      }
+
+      const sets = [];
+      const params = [];
+
+      if (available_for_sale !== undefined) {
+        params.push(Boolean(available_for_sale));
+        sets.push(`available_for_sale = $${params.length}`);
+      }
+      if (allow_backorder !== undefined) {
+        params.push(Boolean(allow_backorder));
+        sets.push(`allow_backorder = $${params.length}`);
+      }
+      sets.push("updated_at = NOW()");
+
+      const where = ["status != 'archived'", "status != 'merged'"];
+
+      if (scope === "category") {
+        const catId = parseInt(category_id, 10);
+        if (!Number.isSafeInteger(catId) || catId <= 0) {
+          return res.status(400).json({ message: "Valid category_id is required for category scope" });
+        }
+        params.push(catId);
+        where.push(`category_id = $${params.length}`);
+      } else if (scope === "batch") {
+        const ids = Array.isArray(product_ids)
+          ? [...new Set(product_ids.map((id) => parseInt(id, 10)).filter((id) => Number.isSafeInteger(id) && id > 0))]
+          : [];
+        if (!ids.length) {
+          return res.status(400).json({ message: "Select at least one product for batch update" });
+        }
+        params.push(ids);
+        where.push(`id = ANY($${params.length}::int[])`);
+      }
+
+      if (only_out_of_stock) {
+        where.push("COALESCE(stock, 0) <= 0");
+      }
+
+      const result = await pool.query(
+        `UPDATE products SET ${sets.join(", ")} WHERE ${where.join(" AND ")}`,
+        params
+      );
+
+      res.json({
+        success: true,
+        updated_count: result.rowCount || 0,
+        message: `Updated ${result.rowCount || 0} product(s)`,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 router.post(
   "/bulk-import",
   requireRole("superadmin", "manager", "admin", "kitchen_staff"),

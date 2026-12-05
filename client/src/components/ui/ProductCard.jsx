@@ -5,7 +5,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { getNairaPrice } from "../../utils/currency";
 import { getProductImageByName } from "../../utils/productImages";
-import { recordOutOfStockDemand, isProductBackorderable } from "../../utils/demandTracker";
+import { recordOutOfStockDemand, isProductBackorderable, isPriceOnRequest, getPriceRequestUrl } from "../../utils/demandTracker";
 import RestockModal from "./RestockModal";
 
 /* ---------------- IMAGE HELPERS ---------------- */
@@ -88,6 +88,7 @@ export default function ProductCard({ product, index = 0 }) {
   const [restockOpen, setRestockOpen] = useState(false);
 
   const effectiveStock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
+  const priceOnRequest = isPriceOnRequest(product);
   const canBackorder = isProductBackorderable(product);
   const isOutOfStock = (effectiveStock === 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
   const isLowStock = effectiveStock > 0 && effectiveStock <= 5;
@@ -103,6 +104,10 @@ export default function ProductCard({ product, index = 0 }) {
 
   const handleAdd = (e) => {
     e.stopPropagation();
+    if (priceOnRequest) {
+      navigate(getPriceRequestUrl(product));
+      return;
+    }
     if (isOutOfStock) {
       recordOutOfStockDemand(product, "product_card_add_btn", user);
       setRestockOpen(true);
@@ -213,7 +218,7 @@ export default function ProductCard({ product, index = 0 }) {
             }}
           >
             <span style={{ color: "white", fontWeight: 700, fontSize: "12px" }}>
-              {added ? " Added!" : isOutOfStock ? " Check Stock / Alert" : " Add to Cart"}
+              {added ? " Added!" : priceOnRequest ? " Request Price" : isOutOfStock ? " Check Stock / Alert" : " Add to Cart"}
             </span>
           </motion.div>
         </div>
@@ -265,7 +270,11 @@ export default function ProductCard({ product, index = 0 }) {
                 whiteSpace: "nowrap",
               }}
             >
-              ₦{getNairaPrice(product.price).toLocaleString()}
+              {priceOnRequest ? (
+                <span style={{ color: "#B45309", fontSize: 13 }}>Price on Request</span>
+              ) : (
+                <>₦{getNairaPrice(product.price).toLocaleString()}</>
+              )}
             </p>
 
             <motion.button

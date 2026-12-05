@@ -8,7 +8,7 @@ import { useWishlist } from "../context/WishlistContext";
 import api from "../services/api";
 import { getNairaPrice } from "../utils/currency";
 import { getProductImage } from "../utils/productImages";
-import { recordOutOfStockDemand, recordCustomerSearch, isProductBackorderable } from "../utils/demandTracker";
+import { recordOutOfStockDemand, recordCustomerSearch, isProductBackorderable, isPriceOnRequest, getPriceRequestUrl } from "../utils/demandTracker";
 import QuickViewModal from "../components/ui/QuickViewModal";
 import RestockModal from "../components/ui/RestockModal";
 import Toast from "../components/ui/Toast";
@@ -174,6 +174,10 @@ export default function ProductsPage() {
 
   const handleAdd = (product, e) => {
     e?.stopPropagation();
+    if (isPriceOnRequest(product)) {
+      navigate(getPriceRequestUrl(product));
+      return;
+    }
     const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
     const canBackorder = isProductBackorderable(product);
     if (stock === 0 && !canBackorder) {
@@ -198,6 +202,10 @@ export default function ProductsPage() {
   };
 
   const handleProductCardClick = (product) => {
+    if (isPriceOnRequest(product)) {
+      navigate(`/product/${product.id}`);
+      return;
+    }
     const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
     const canBackorder = isProductBackorderable(product);
     if (stock === 0 && !canBackorder) {
@@ -645,6 +653,7 @@ export default function ProductsPage() {
                   const cartQty = cart[product.id]?.quantity || 0;
                   const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
                   const price = getNairaPrice(product.price);
+                  const priceOnRequest = isPriceOnRequest(product);
                   const canBackorder = isProductBackorderable(product);
                   const isOutOfStock = (stock <= 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
                   const isOnDemand = stock <= 0 && canBackorder && product.available_for_sale !== false && product.status !== "out_of_stock";
@@ -763,11 +772,23 @@ export default function ProductsPage() {
                           <div className="min-w-0">
                             <p className="text-[8px] sm:text-[9px] font-extrabold uppercase text-slate-400 tracking-wider">Price</p>
                             <p className="font-display text-xs sm:text-sm md:text-base font-black text-slate-900 truncate">
-                              ₦{price.toLocaleString("en-NG")}
+                              {priceOnRequest ? (
+                                <span className="text-amber-700 font-extrabold">Price on Request</span>
+                              ) : (
+                                <>₦{price.toLocaleString("en-NG")}</>
+                              )}
                             </p>
                           </div>
 
-                          {cartQty > 0 ? (
+                          {priceOnRequest ? (
+                            <button
+                              type="button"
+                              onClick={(e) => handleAdd(product, e)}
+                              className="inline-flex h-8 items-center justify-center rounded-full bg-slate-800 px-3 text-[10px] sm:text-xs font-extrabold text-white shadow-xs hover:bg-slate-900 transition active:scale-95 cursor-pointer"
+                            >
+                              Request Price
+                            </button>
+                          ) : cartQty > 0 ? (
                             <div
                               onClick={(e) => e.stopPropagation()}
                               className="flex items-center rounded-full border border-[#143c2d] bg-[#143c2d]/5 p-0.5 shadow-xs"

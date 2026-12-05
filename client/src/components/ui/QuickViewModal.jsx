@@ -5,7 +5,7 @@ import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { getNairaPrice } from "../../utils/currency";
 import { getProductImage } from "../../utils/productImages";
-import { recordOutOfStockDemand, isProductBackorderable } from "../../utils/demandTracker";
+import { recordOutOfStockDemand, isProductBackorderable, isPriceOnRequest, getPriceRequestUrl } from "../../utils/demandTracker";
 import RestockModal from "./RestockModal";
 
 const CHEF_TIPS = {
@@ -48,6 +48,7 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
   const stock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
   const price = getNairaPrice(product.price);
+  const priceOnRequest = isPriceOnRequest(product);
   const canBackorder = isProductBackorderable(product);
   const isOutOfStock = (stock <= 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
   const isLowStock = stock > 0 && stock <= 5;
@@ -146,7 +147,11 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
               {/* Price & Stock */}
               <div className="mt-3 flex items-baseline gap-3">
                 <span className="text-2xl font-black text-[#143c2d]">
-                  ₦{price.toLocaleString()}
+                  {priceOnRequest ? (
+                    <span className="text-amber-700 text-lg font-extrabold">Price on Request</span>
+                  ) : (
+                    <>₦{price.toLocaleString()}</>
+                  )}
                 </span>
                 {isOutOfStock ? (
                   <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-extrabold text-red-700 border border-red-200">
@@ -177,7 +182,7 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
             {/* Quantity Stepper & Add Button */}
             <div className="mt-6 pt-4 border-t border-[#DFD6C2]/70 space-y-3">
-              {!isOutOfStock && (
+              {!isOutOfStock && !priceOnRequest && (
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700">Quantity</span>
                   <div className="flex items-center rounded-xl border border-slate-300 bg-white">
@@ -206,7 +211,14 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
               {/* Actions */}
               <div className="flex flex-col gap-2">
-                {isOutOfStock ? (
+                {priceOnRequest ? (
+                  <a
+                    href={getPriceRequestUrl(product)}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-xs font-black uppercase tracking-wider text-white bg-slate-800 hover:bg-slate-900 shadow-md transition-all no-underline"
+                  >
+                    Request Price / Quote
+                  </a>
+                ) : isOutOfStock ? (
                   <button
                     type="button"
                     onClick={() => {

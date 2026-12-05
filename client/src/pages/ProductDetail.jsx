@@ -12,7 +12,7 @@ import { getProductImage } from "../utils/productImages";
 import api from "../services/api";
 import { useResponsive } from "../hooks/useResponsive";
 import { getNairaPrice } from "../utils/currency";
-import { recordOutOfStockDemand, isProductBackorderable } from "../utils/demandTracker";
+import { recordOutOfStockDemand, isProductBackorderable, isPriceOnRequest, getPriceRequestUrl } from "../utils/demandTracker";
 import RestockModal from "../components/ui/RestockModal";
 
 export default function ProductDetail() {
@@ -165,6 +165,7 @@ export default function ProductDetail() {
     );
 
   const effectiveStock = Math.max(Number(product.stock_quantity || 0), Number(product.stock || 0));
+  const priceOnRequest = isPriceOnRequest(product);
   const canBackorder = isProductBackorderable(product);
   const isOutOfStock = (effectiveStock <= 0 && !canBackorder) || product.available_for_sale === false || product.status === "out_of_stock";
   const isOnDemand = effectiveStock <= 0 && canBackorder && product.available_for_sale !== false && product.status !== "out_of_stock";
@@ -365,16 +366,22 @@ export default function ProductDetail() {
               style={{
                 fontSize: isMobile ? "24px" : "32px",
                 fontWeight: 900,
-                color: "#202124",
+                color: priceOnRequest ? "#B45309" : "#202124",
                 marginBottom: "20px",
               }}
             >
-              ₦{getNairaPrice(product.price).toLocaleString()}
-              <span
-                style={{ fontSize: "14px", color: "#9AA0A6", fontWeight: 400 }}
-              >
-                /{product.unit}
-              </span>
+              {priceOnRequest ? (
+                "Price on Request"
+              ) : (
+                <>
+                  ₦{getNairaPrice(product.price).toLocaleString()}
+                  <span
+                    style={{ fontSize: "14px", color: "#9AA0A6", fontWeight: 400 }}
+                  >
+                    /{product.unit}
+                  </span>
+                </>
+              )}
             </p>
 
             {/* Stock Status Badge */}
@@ -621,7 +628,29 @@ export default function ProductDetail() {
                   +
                 </motion.button>
               </div>
-              {isOutOfStock ? (
+              {priceOnRequest ? (
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => navigate(getPriceRequestUrl(product))}
+                  style={{
+                    flex: 1,
+                    backgroundColor: "#1E293B",
+                    cursor: "pointer",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "12px",
+                    padding: "16px",
+                    fontSize: "15px",
+                    fontWeight: 800,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                  }}
+                >
+                  Request Price / Quote
+                </motion.button>
+              ) : isOutOfStock ? (
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   onClick={() => {
@@ -1154,7 +1183,15 @@ export default function ProductDetail() {
           </button>
         </div>
 
-        {isOutOfStock ? (
+        {priceOnRequest ? (
+          <button
+            type="button"
+            onClick={() => navigate(getPriceRequestUrl(product))}
+            className="flex-1 h-10 flex items-center justify-center rounded-xl bg-slate-800 text-white font-extrabold text-xs shadow-md active:scale-95 cursor-pointer"
+          >
+            Request Price
+          </button>
+        ) : isOutOfStock ? (
           <button
             type="button"
             onClick={() => {

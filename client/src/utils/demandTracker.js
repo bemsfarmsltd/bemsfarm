@@ -13,6 +13,21 @@ export function isProductBackorderable(product) {
 }
 
 /**
+ * Whether a product has no selling price set yet (Price on Request)
+ */
+export function isPriceOnRequest(product) {
+  if (!product) return false;
+  return Number(product.price || 0) <= 0;
+}
+
+/**
+ * Contact / Quote URL for a Price on Request item
+ */
+export function getPriceRequestUrl(product) {
+  return `/contact?product=${encodeURIComponent(product?.name || "")}`;
+}
+
+/**
  * Log a customer search query for storefront demand & gap analytics (non-blocking)
  */
 export async function recordCustomerSearch(query, resultsCount = 0, source = "shop") {

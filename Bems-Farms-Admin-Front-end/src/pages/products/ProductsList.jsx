@@ -22,6 +22,8 @@ export default function ProductsList() {
   const [categories, setCategories] = useState([])
   const [productToDelete, setProductToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [selectedIds, setSelectedIds] = useState([])
+  const [bulkUpdating, setBulkUpdating] = useState(false)
 
   // Quick Barcode Modal State
   const [previewBarcodeProduct, setPreviewBarcodeProduct] = useState(null)
@@ -33,6 +35,47 @@ export default function ProductsList() {
     setPreviewBarcodeProduct(product)
     const stockQty = Math.max(1, parseInt(product.stock ?? product.stock_quantity ?? 1) || 1)
     setPrintCopies(stockQty)
+  }
+
+  const toggleSelectAll = (checked) => {
+    if (checked) {
+      setSelectedIds(displayedProducts.map((p) => p.id))
+    } else {
+      setSelectedIds([])
+    }
+  }
+
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
+  const handleBulkAvailability = async (payload, label) => {
+    const scope = selectedIds.length > 0 ? 'batch' : category ? 'category' : 'all'
+    const scopeText =
+      scope === 'batch'
+        ? `${selectedIds.length} selected product(s)`
+        : scope === 'category'
+          ? `all products in "${categories.find((c) => String(c.id) === String(category))?.name || 'this category'}"`
+          : 'ALL products in inventory'
+
+    if (!window.confirm(`${label} for ${scopeText}?`)) return
+
+    setBulkUpdating(true)
+    try {
+      const res = await api.post('/admin/products/bulk-availability', {
+        scope,
+        category_id: scope === 'category' ? category : undefined,
+        product_ids: scope === 'batch' ? selectedIds : undefined,
+        ...payload,
+      })
+      toast.success(res.data?.message || `${label} completed`)
+      setSelectedIds([])
+      fetchProducts()
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Bulk update failed')
+    } finally {
+      setBulkUpdating(false)
+    }
   }
 
   // Fetch categories for filter dropdown
@@ -304,6 +347,78 @@ export default function ProductsList() {
               </button>
             </div>
           </div>
+
+          {/* Universal / Category / Batch Storefront & Backorder Controls */}
+          <div className="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div className="d-flex align-items-center gap-2 flex-wrap">
+              <span className="badge bg-dark-subtle text-dark fw-semibold px-2 py-1">
+                Scope:{' '}
+                {selectedIds.length > 0
+                  ? `Selected Batch (${selectedIds.length})`
+                  : category
+                    ? `Category: ${categories.find((c) => String(c.id) === String(category))?.name || 'Selected'}`
+                    : 'All Products'}
+              </span>
+              {selectedIds.length > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm p-0 text-decoration-none"
+                  onClick={() => setSelectedIds([])}
+                >
+                  Clear selection
+                </button>
+              )}
+            </div>
+
+            <div className="d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-sm btn-success fw-semibold"
+                disabled={bulkUpdating}
+                onClick={() =>
+                  handleBulkAvailability(
+                    { available_for_sale: true },
+                    'Make Available for Sale (₦0 items show as Price on Request)'
+                  )
+                }
+              >
+                ✓ Available for Sale
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary fw-semibold"
+                disabled={bulkUpdating}
+                onClick={() =>
+                  handleBulkAvailability({ available_for_sale: false }, 'Hide from Storefront')
+                }
+              >
+                Hide from Storefront
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary fw-semibold"
+                disabled={bulkUpdating}
+                onClick={() =>
+                  handleBulkAvailability(
+                    { allow_backorder: true },
+                    'Allow Backorder / Order When Out of Stock'
+                  )
+                }
+              >
+                Allow Backorder (Out of Stock)
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-warning fw-semibold"
+                disabled={bulkUpdating}
+                onClick={() =>
+                  handleBulkAvailability({ allow_backorder: false }, 'Set Waitlist Only (No Backorder)')
+                }
+              >
+                Waitlist Only
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Table Body */}
@@ -311,6 +426,15 @@ export default function ProductsList() {
           <table className="table table-hover align-middle mb-0 text-nowrap">
             <thead className="table-light text-muted fs-xs text-uppercase">
               <tr>
+                <th style={{ width: '36px' }}>
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    checked={displayedProducts.length > 0 && selectedIds.length === displayedProducts.length}
+                    onChange={(e) => toggleSelectAll(e.target.checked)}
+                    title="Select all on this page"
+                  />
+                </th>
                 <th style={{ width: '50px' }}>#</th>
                 <th>Product</th>
                 <th>SKU</th>
@@ -326,14 +450,14 @@ export default function ProductsList() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="10" className="text-center py-5 text-muted">
+                  <td colSpan="11" className="text-center py-5 text-muted">
                     <div className="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
                     Loading products catalog…
                   </td>
                 </tr>
               ) : displayedProducts.length === 0 ? (
                 <tr>
-                  <td colSpan="10" className="text-center py-5 text-muted">
+                  <td colSpan="11" className="text-center py-5 text-muted">
                     <i className="ri-inbox-line fs-1 d-block mb-2 text-muted"></i>
                     No products found matching your search.
                   </td>
@@ -346,6 +470,14 @@ export default function ProductsList() {
 
                   return (
                     <tr key={p.id}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          checked={selectedIds.includes(p.id)}
+                          onChange={() => toggleSelectOne(p.id)}
+                        />
+                      </td>
                       <td className="text-muted fw-semibold">{(page - 1) * 15 + index + 1}</td>
                       <td>
                         <div

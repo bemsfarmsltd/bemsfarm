@@ -220,6 +220,10 @@ router.post("/checkout-intent", protect, validate(orderSchemas.createCheckoutInt
         await client.query("ROLLBACK");
         return res.status(400).json({ message: `Product ${productId} is no longer available` });
       }
+      if (parseFloat(product.price || 0) <= 0) {
+        await client.query("ROLLBACK");
+        return res.status(400).json({ message: `"${product.name}" is Price on Request — please contact support for a quote before ordering` });
+      }
       const canBackorder = product.allow_backorder === true || product.track_inventory === false;
       if (!canBackorder && quantity > (product.stock ?? 0)) {
         await client.query("ROLLBACK");
@@ -528,6 +532,10 @@ router.post("/", protect, validate(orderSchemas.createOrder), async (req, res, n
       if (p.available_for_sale === false) {
         await client.query("ROLLBACK");
         return res.status(400).json({ message: `${p.name} is no longer available` });
+      }
+      if (parseFloat(p.price || 0) <= 0) {
+        await client.query("ROLLBACK");
+        return res.status(400).json({ message: `"${p.name}" is Price on Request — please contact support for a quote before ordering` });
       }
       const availableStock = p.stock ?? 0;
       const canBackorder = p.allow_backorder === true || p.track_inventory === false;
