@@ -10,7 +10,21 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only (adapted from Janis Nutrition & DASH guidelines) — continue taking prescribed BP medication and monitor your blood pressure regularly with your doctor.",
     "priority": 10,
     "is_active": true,
-    "match_keywords": ["ofada rice", "plantain", "beans", "ugu", "okra", "ewedu", "oat", "fish", "carrot", "cucumber", "beetroot", "potato", "millet"]
+    "match_keywords": [
+      "ofada rice",
+      "plantain",
+      "beans",
+      "ugu",
+      "okra",
+      "ewedu",
+      "oat",
+      "fish",
+      "carrot",
+      "cucumber",
+      "beetroot",
+      "potato",
+      "millet"
+    ]
   },
   {
     "condition_name": "Type 2 Diabetes (Blood Sugar Control)",
@@ -23,7 +37,20 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — monitor your blood glucose regularly and consult your doctor before changing diabetes medication.",
     "priority": 10,
     "is_active": true,
-    "match_keywords": ["plantain", "bitter leaf", "beans", "ofada", "ugu", "okra", "cucumber", "oat", "ginger", "crayfish", "acha", "millet"]
+    "match_keywords": [
+      "plantain",
+      "bitter leaf",
+      "beans",
+      "ofada",
+      "ugu",
+      "okra",
+      "cucumber",
+      "oat",
+      "ginger",
+      "crayfish",
+      "acha",
+      "millet"
+    ]
   },
   {
     "condition_name": "Chronic Kidney Disease (CKD / Renal Support)",
@@ -36,7 +63,17 @@
     "safety_disclaimer": "CRITICAL: Kidney disease nutrition varies strictly by CKD stage and lab potassium/phosphorus/creatinine levels. Always follow your nephrologist or renal dietitian's exact prescription.",
     "priority": 10,
     "is_active": true,
-    "match_keywords": ["egg", "fish", "rice", "cabbage", "cucumber", "apple", "pineapple", "ginger", "garlic"]
+    "match_keywords": [
+      "egg",
+      "fish",
+      "rice",
+      "cabbage",
+      "cucumber",
+      "apple",
+      "pineapple",
+      "ginger",
+      "garlic"
+    ]
   },
   {
     "condition_name": "Digestive Health & Gastric Ulcer",
@@ -49,7 +86,17 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a doctor for H. pylori testing and ulcer medication.",
     "priority": 9,
     "is_active": true,
-    "match_keywords": ["okra", "cocoyam", "oat", "beans", "plantain", "yam", "potato", "ugu", "cucumber"]
+    "match_keywords": [
+      "okra",
+      "cocoyam",
+      "oat",
+      "beans",
+      "plantain",
+      "yam",
+      "potato",
+      "ugu",
+      "cucumber"
+    ]
   },
   {
     "condition_name": "Pregnancy & Prenatal Nutrition",
@@ -62,7 +109,17 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — take prescribed antenatal folic acid/iron supplements and consult your OB-GYN or midwife.",
     "priority": 9,
     "is_active": true,
-    "match_keywords": ["ugu", "beans", "spinach", "fish", "egg", "millet", "ofada", "yam", "orange"]
+    "match_keywords": [
+      "ugu",
+      "beans",
+      "spinach",
+      "fish",
+      "egg",
+      "millet",
+      "ofada",
+      "yam",
+      "orange"
+    ]
   },
   {
     "condition_name": "Sickle Cell Disease (SCD) Support",
@@ -75,7 +132,17 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — continue prescribed folic acid, hydroxyurea/penicillin, and hematologist follow-up.",
     "priority": 9,
     "is_active": true,
-    "match_keywords": ["beans", "egg", "fish", "groundnut", "ugu", "spinach", "orange", "pineapple", "yam"]
+    "match_keywords": [
+      "beans",
+      "egg",
+      "fish",
+      "groundnut",
+      "ugu",
+      "spinach",
+      "orange",
+      "pineapple",
+      "yam"
+    ]
   },
   {
     "condition_name": "PCOS & Hormonal Balance",
@@ -88,7 +155,19 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — work with your gynecologist or endocrinologist for comprehensive PCOS care.",
     "priority": 8,
     "is_active": true,
-    "match_keywords": ["plantain", "acha", "ofada", "beans", "oat", "ugu", "okra", "fish", "egg", "ginger", "cucumber"]
+    "match_keywords": [
+      "plantain",
+      "acha",
+      "ofada",
+      "beans",
+      "oat",
+      "ugu",
+      "okra",
+      "fish",
+      "egg",
+      "ginger",
+      "cucumber"
+    ]
   },
   {
     "condition_name": "Fatty Liver Disease (NAFLD)",
@@ -101,7 +180,18 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult your hepatologist or physician for liver enzyme monitoring.",
     "priority": 8,
     "is_active": true,
-    "match_keywords": ["fish", "oat", "ofada", "acha", "beans", "ugu", "okra", "bitter leaf", "ginger", "garlic"]
+    "match_keywords": [
+      "fish",
+      "oat",
+      "ofada",
+      "acha",
+      "beans",
+      "ugu",
+      "okra",
+      "bitter leaf",
+      "ginger",
+      "garlic"
+    ]
   },
   {
     "condition_name": "Gout & High Uric Acid",
@@ -114,7 +204,19 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult your doctor for uric acid testing and flare medication.",
     "priority": 8,
     "is_active": true,
-    "match_keywords": ["egg", "beans", "ofada", "plantain", "oat", "ugu", "cucumber", "carrot", "orange", "pineapple", "ginger"]
+    "match_keywords": [
+      "egg",
+      "beans",
+      "ofada",
+      "plantain",
+      "oat",
+      "ugu",
+      "cucumber",
+      "carrot",
+      "orange",
+      "pineapple",
+      "ginger"
+    ]
   },
   {
     "condition_name": "Hypothyroidism & Thyroid Support",
@@ -127,7 +229,18 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — coordinate meal timing with your endocrinologist for thyroid medication absorption.",
     "priority": 7,
     "is_active": true,
-    "match_keywords": ["fish", "egg", "beans", "ofada", "acha", "oat", "ugu", "carrot", "cucumber", "ginger"]
+    "match_keywords": [
+      "fish",
+      "egg",
+      "beans",
+      "ofada",
+      "acha",
+      "oat",
+      "ugu",
+      "carrot",
+      "cucumber",
+      "ginger"
+    ]
   },
   {
     "condition_name": "Weight Loss & Healthy Metabolism",
@@ -140,7 +253,19 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a healthcare professional before starting extreme calorie restrictions.",
     "priority": 8,
     "is_active": true,
-    "match_keywords": ["ugu", "okra", "garden egg", "cucumber", "carrot", "plantain", "oat", "beans", "egg", "fish", "ginger"]
+    "match_keywords": [
+      "ugu",
+      "okra",
+      "garden egg",
+      "cucumber",
+      "carrot",
+      "plantain",
+      "oat",
+      "beans",
+      "egg",
+      "fish",
+      "ginger"
+    ]
   },
   {
     "condition_name": "Heart Health & High Cholesterol",
@@ -153,7 +278,18 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — always consult your physician or cardiologist for lipid monitoring and statin/medical management.",
     "priority": 8,
     "is_active": true,
-    "match_keywords": ["garden egg", "groundnut", "okra", "oat", "beans", "ugu", "ginger", "garlic", "carrot", "fish"]
+    "match_keywords": [
+      "garden egg",
+      "groundnut",
+      "okra",
+      "oat",
+      "beans",
+      "ugu",
+      "ginger",
+      "garlic",
+      "carrot",
+      "fish"
+    ]
   },
   {
     "condition_name": "Anemia & Low Iron",
@@ -166,7 +302,16 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a doctor for blood tests and iron supplementation if needed.",
     "priority": 8,
     "is_active": true,
-    "match_keywords": ["ugu", "spinach", "beans", "crayfish", "millet", "plantain", "orange", "pineapple"]
+    "match_keywords": [
+      "ugu",
+      "spinach",
+      "beans",
+      "crayfish",
+      "millet",
+      "plantain",
+      "orange",
+      "pineapple"
+    ]
   },
   {
     "condition_name": "Joint Pain & Anti-Inflammatory Support",
@@ -179,7 +324,15 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult your doctor for chronic joint or inflammatory conditions.",
     "priority": 7,
     "is_active": true,
-    "match_keywords": ["ginger", "cloves", "zobo", "garlic", "ugu", "crayfish", "fish"]
+    "match_keywords": [
+      "ginger",
+      "cloves",
+      "zobo",
+      "garlic",
+      "ugu",
+      "crayfish",
+      "fish"
+    ]
   },
   {
     "condition_name": "Malaria Recovery & Immunity",
@@ -192,7 +345,16 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — always complete prescribed antimalarial medication from a qualified clinic or doctor.",
     "priority": 7,
     "is_active": true,
-    "match_keywords": ["crayfish", "ginger", "cloves", "zobo", "millet", "ugu", "fish", "orange"]
+    "match_keywords": [
+      "crayfish",
+      "ginger",
+      "cloves",
+      "zobo",
+      "millet",
+      "ugu",
+      "fish",
+      "orange"
+    ]
   },
   {
     "condition_name": "Baby Weaning & Toddler Nutrition",
@@ -205,6 +367,431 @@
     "safety_disclaimer": "Chef Bems provides nutritional guidance only — follow your pediatrician's guidance on introducing solids and allergens.",
     "priority": 7,
     "is_active": true,
-    "match_keywords": ["pap", "ogi", "millet", "beans", "plantain", "potato", "carrot", "egg"]
+    "match_keywords": [
+      "pap",
+      "ogi",
+      "millet",
+      "beans",
+      "plantain",
+      "potato",
+      "carrot",
+      "egg"
+    ]
+  },
+  {
+    "condition_name": "Uterine Fibroids",
+    "aliases": "fibroid, fibroids, uterine fibroids, myoma, estrogen dominance, heavy periods",
+    "summary": "Anti-inflammatory, high-fiber Nigerian nutrition supporting liver estrogen clearance and insulin sensitivity using whole grains, leafy greens, and omega-3 fish.",
+    "recommended_foods": "Ofada rice, Acha (Fonio), Unripe plantain, Efo Tete, Ugu leaves, Cabbage, Titus fish, Sardines, Moderate unrefined red palm oil, Fresh ginger, Garlic",
+    "foods_to_avoid": "Red meat in excess, processed meats, refined white sugar, sugary sodas, white bread, deep-fried snacks, excess alcohol",
+    "meal_suggestions": "Ofada rice with Efo Riro (Ugu & Titus fish); Unripe plantain with steamed Efo Tete and grilled fish; Acha porridge with vegetables.",
+    "preparation_tips": "Maximize leafy green vegetables and fiber-rich whole grains to help bind and clear excess estrogen; keep cooking oil moderate.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult your gynecologist for fibroid monitoring and medical/surgical options.",
+    "priority": 8,
+    "is_active": true,
+    "match_keywords": [
+      "ofada",
+      "acha",
+      "plantain",
+      "ugu",
+      "spinach",
+      "fish",
+      "ginger",
+      "garlic"
+    ]
+  },
+  {
+    "condition_name": "Prostate Health & BPH",
+    "aliases": "prostate, bph, enlarged prostate, psa, prostate health, urinary flow",
+    "summary": "Lycopene-, zinc-, and polyphenol-rich Nigerian nutrition centered on cooked tomatoes, pumpkin/egusi seeds, garlic, ginger, turmeric, and omega-3 fish.",
+    "recommended_foods": "Fresh tomatoes (cooked in stews for lycopene), Egusi / pumpkin seeds (zinc), Garlic, Ginger, Turmeric, Titus fish, Ugu leaves, Garden egg, Watermelon",
+    "foods_to_avoid": "Heavy red meats, processed meats, excess dairy fat, deep-fried foods, heavy alcohol, excess caffeine at night",
+    "meal_suggestions": "Rich cooked tomato & pepper stew with grilled Titus fish and Ofada rice; Light Egusi & Ugu soup with fresh fish; Ginger-garlic spiced fish pepper soup.",
+    "preparation_tips": "Cooking fresh tomatoes in a small amount of healthy oil boosts lycopene absorption; include pumpkin/egusi seeds for zinc.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — schedule regular PSA checks and urologist reviews.",
+    "priority": 8,
+    "is_active": true,
+    "match_keywords": [
+      "tomato",
+      "egusi",
+      "garlic",
+      "ginger",
+      "turmeric",
+      "fish",
+      "ugu",
+      "garden egg"
+    ]
+  },
+  {
+    "condition_name": "Osteoporosis & Bone Health",
+    "aliases": "osteoporosis, bone health, weak bones, calcium deficiency, osteopenia, bone density, joint strength",
+    "summary": "Calcium-, magnesium-, and protein-rich Nigerian foods featuring Ugu, Efo Shoko, whole bony fish (Panla/crayfish), Wara, beans, and Bambara nuts (Okpa).",
+    "recommended_foods": "Ugu leaves, Efo Shoko, Dried Panla (hake), Whole crayfish, Wara (local cheese), Brown beans, Bambara nuts (Okpa), Soy milk, Eggs, Fresh fish",
+    "foods_to_avoid": "Excess salt/Maggi (increases calcium loss in urine), heavy caffeine, sugary colas, smoking, excess alcohol",
+    "meal_suggestions": "Okpa (Bambara nut pudding) with vegetable sauce; Efo Riro with Ugu, crayfish, and panla fish; Beans & plantain with bony fish stew.",
+    "preparation_tips": "Pair calcium-rich greens and bony fish with safe morning sunlight exposure for Vitamin D absorption; keep salt low.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult your doctor for bone density scans and calcium/Vitamin D supplements.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "ugu",
+      "crayfish",
+      "beans",
+      "okpa",
+      "fish",
+      "egg"
+    ]
+  },
+  {
+    "condition_name": "Asthma & Respiratory Support",
+    "aliases": "asthma, wheezing, shortness of breath, respiratory, bronchitis, airway inflammation",
+    "summary": "Airway-soothing, antioxidant-rich Nigerian diet rich in Vitamin C fruits, omega-3 oily fish, ginger, garlic, and garden eggs.",
+    "recommended_foods": "Oranges, Pawpaw (papaya), Garden egg, Fresh ginger, Garlic, Titus fish, Croaker fish, Ugu leaves, Spinach, Warm herbal teas",
+    "foods_to_avoid": "Sulfite-heavy processed foods, artificial food dyes, cold sugary sodas during flares, deep-fried snacks, known food allergens",
+    "meal_suggestions": "Warm Fresh Fish Pepper Soup with ginger, garlic, and scent leaves; Steamed Efo Riro with Titus fish; Fresh pawpaw and orange snack.",
+    "preparation_tips": "Use fresh ginger and garlic in warm broths and teas; stay well hydrated and avoid trigger allergens.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — always keep prescribed inhalers and follow your pulmonologist's asthma action plan.",
+    "priority": 8,
+    "is_active": true,
+    "match_keywords": [
+      "orange",
+      "garden egg",
+      "ginger",
+      "garlic",
+      "fish",
+      "ugu",
+      "spinach"
+    ]
+  },
+  {
+    "condition_name": "Migraine & Headache Relief",
+    "aliases": "migraine, headache, headaches, head pain, tension headache",
+    "summary": "Blood-sugar-stabilizing, magnesium-rich Nigerian nutrition avoiding MSG/seasoning-cube triggers while emphasizing hydration, beans, Acha, spinach, and tigernuts.",
+    "recommended_foods": "Clean water, Coconut water, Spinach (Efo Tete), Brown beans, Acha (Fonio), Tigernuts (Aya), Dates (Dabino), Groundnuts, Ginger, Unripe plantain",
+    "foods_to_avoid": "Heavy Maggi/MSG seasoning cubes, artificial sweeteners, aged/cured processed meats, skipping meals, dehydration, excess caffeine or alcohol",
+    "meal_suggestions": "Acha or Ofada rice with natural iru-seasoned vegetable stew (zero Maggi); Tigernut & date smoothie; Boiled unripe plantain with spinach & egg.",
+    "preparation_tips": "Cook with natural seasonings (iru, ginger, garlic) instead of MSG/bouillon cubes, eat on a regular schedule to avoid sugar drops, and hydrate well.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a doctor for severe, sudden, or recurring migraines.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "spinach",
+      "beans",
+      "acha",
+      "tigernut",
+      "date",
+      "groundnut",
+      "ginger",
+      "plantain"
+    ]
+  },
+  {
+    "condition_name": "Menopause Support",
+    "aliases": "menopause, hot flashes, perimenopause, night sweats, hormonal transition",
+    "summary": "Phytoestrogen- and calcium-rich traditional Nigerian diet using soy/beans, leafy greens, avocado, and oily fish to ease hot flashes and protect bone & heart health.",
+    "recommended_foods": "Soy milk, Soybeans / Soy wara, Brown beans, Ugu leaves, Efo Tete, Avocado, Titus fish, Croaker fish, Ofada rice, Unripe plantain, Tigernuts",
+    "foods_to_avoid": "Very spicy peppery meals (trigger hot flashes), excess caffeine, alcohol, refined sugars, deep-fried foods",
+    "meal_suggestions": "Quaker Oats with unsweetened soy milk and avocado; Moi-Moi with grilled Titus fish; Efo Riro with Ugu and Ofada rice.",
+    "preparation_tips": "Include mild plant estrogens (soy milk, beans) and oily fish regularly; reduce hot pepper and caffeine if hot flashes worsen.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult your gynecologist for menopausal hormone or bone-health care.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "beans",
+      "ugu",
+      "fish",
+      "ofada",
+      "plantain",
+      "oat",
+      "tigernut"
+    ]
+  },
+  {
+    "condition_name": "Male Fertility & Reproductive Health",
+    "aliases": "male fertility, sperm count, sperm motility, testosterone, men fertility, oligospermia",
+    "summary": "Zinc-, selenium-, and antioxidant-rich Nigerian nutrition featuring tigernuts (aya), crayfish, pumpkin/egusi seeds, watermelon, ginger, and oily fish.",
+    "recommended_foods": "Tigernuts (Aya), Whole crayfish, Egusi (pumpkin seeds), Watermelon, Fresh ginger, Garlic, Titus fish, Eggs, Ugu leaves, Groundnuts, Dates (Dabino)",
+    "foods_to_avoid": "Smoking, excess alcohol, sugary sodas, deep-fried trans fats, processed meats",
+    "meal_suggestions": "Fresh Tigernut, Date & Ginger drink (Kunu Aya); Egusi & Ugu soup with crayfish and Titus fish; Watermelon snack.",
+    "preparation_tips": "Blend fresh tigernuts with dates and ginger without refined sugar; include zinc-rich seeds and seafood regularly.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a urologist or fertility specialist for semen analysis and treatment.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "tigernut",
+      "crayfish",
+      "egusi",
+      "ginger",
+      "garlic",
+      "fish",
+      "egg",
+      "ugu",
+      "groundnut",
+      "date"
+    ]
+  },
+  {
+    "condition_name": "Breastfeeding & Lactation",
+    "aliases": "breastfeeding, lactation, nursing mother, breast milk, milk supply, postpartum",
+    "summary": "Energy-, protein-, calcium-, and fluid-rich Nigerian postpartum nutrition featuring fortified ogi/pap, melon/beniseed soups, Ugu, beans, and oily fish.",
+    "recommended_foods": "Clean water, Coconut water, Ogi/Pap fortified with soybean/groundnut/crayfish, Egusi or Beniseed (sesame) soup, Ugu leaves, Efo Tete, Titus fish, Brown beans, Moi-Moi, Millet",
+    "foods_to_avoid": "Alcohol, excessive caffeine, skipping meals or severe dieting while nursing",
+    "meal_suggestions": "Warm Millet/Corn Pap fortified with soy milk & crayfish + Moi-Moi; Egusi & Ugu soup with Titus fish and swallow; Beans & plantain pottage.",
+    "preparation_tips": "Drink a full glass of water before and after every nursing session; fortify paps and soups with protein-rich crayfish, beans, or groundnut paste.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult your pediatrician or lactation specialist if milk supply concerns persist.",
+    "priority": 8,
+    "is_active": true,
+    "match_keywords": [
+      "pap",
+      "ogi",
+      "crayfish",
+      "egusi",
+      "ugu",
+      "fish",
+      "beans",
+      "millet",
+      "groundnut"
+    ]
+  },
+  {
+    "condition_name": "Kidney Stones (Nephrolithiasis)",
+    "aliases": "kidney stones, kidney stone, renal stone, oxalate, calcium oxalate, nephrolithiasis",
+    "summary": "High-hydration, low-sodium Nigerian nutrition using lemon/lime water, moderate cooked greens paired with calcium, and reduced red meat.",
+    "recommended_foods": "Clean water (2.5-3L daily), Lemon/Lime-infused water, Ofada rice, Plantain, Beans (moderate), Fresh fish (moderate), Well-cooked vegetables paired with calcium",
+    "foods_to_avoid": "Excess salt and Maggi cubes, heavy red/organ meats, sugary colas/sodas, dehydration, mega-dose Vitamin C supplements",
+    "meal_suggestions": "Boiled rice with light tomato/fish stew (low salt); Boiled plantain with well-cooked vegetable sauce; Fresh lemon/lime water throughout the day.",
+    "preparation_tips": "Maintain high daily water intake with fresh citrus (citrate helps prevent stones); cut salt and Maggi cubes sharply.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — stone composition (oxalate vs uric acid) determines exact limits; consult your urologist.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "rice",
+      "plantain",
+      "beans",
+      "fish",
+      "lime",
+      "lemon"
+    ]
+  },
+  {
+    "condition_name": "Gallstones (Cholelithiasis)",
+    "aliases": "gallstones, gallstone, gallbladder, biliary colic, cholecystitis",
+    "summary": "Low-fat, high-fiber Nigerian nutrition eliminating deep-fried foods and heavy oils while favoring boiled tubers, Ofada rice, Acha, beans, and lean fish.",
+    "recommended_foods": "Boiled yam, Boiled unripe plantain, Boiled potatoes, Ofada rice, Acha (Fonio), Brown beans, Ugu leaves, Okra, Fresh fish (boiled/grilled), Skinless chicken",
+    "foods_to_avoid": "Deep-fried foods (akara, dodo, puff-puff, fried meat), heavy palm-oil stews, fatty meats (shaki, pork, fatty beef), creamy pastries, rapid crash fasting",
+    "meal_suggestions": "Boiled yam or potatoes with light, minimal-oil tomato/pepper sauce and grilled fish; Ofada rice with steamed Ugu and lean chicken.",
+    "preparation_tips": "Steam, boil, or grill everything; skim fat off broths and use only 1 teaspoon to 1 tablespoon of oil per meal.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — seek prompt medical/surgical care for severe right-upper-abdominal gallbladder pain.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "yam",
+      "plantain",
+      "potato",
+      "ofada",
+      "acha",
+      "beans",
+      "ugu",
+      "okra",
+      "fish"
+    ]
+  },
+  {
+    "condition_name": "Constipation & Bowel Regularity",
+    "aliases": "constipation, hard stool, bowel movement, bloated, irregularity, fiber",
+    "summary": "High-fiber, hydrating Nigerian nutrition led by ripe pawpaw, garden egg, Ofada rice, Acha, beans, Ugu, and morning warm water.",
+    "recommended_foods": "Ripe pawpaw (papaya), Garden egg, Oranges, Mango, Ofada rice, Acha (Fonio), Brown beans, Sweet potatoes (with skin), Ugu leaves, Okra, Cucumber, Clean water",
+    "foods_to_avoid": "Low-fiber white bread, heavy pastries, excessive cheese/processed snacks, dehydration",
+    "meal_suggestions": "Ripe pawpaw & orange breakfast; Beans & sweet potato pottage with Ugu; Ofada rice with Okra/Efo Riro and cucumber.",
+    "preparation_tips": "Drink warm water first thing in the morning; include raw/steamed fibrous vegetables and ripe pawpaw daily.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a doctor for persistent constipation, blood in stool, or severe abdominal pain.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "garden egg",
+      "orange",
+      "ofada",
+      "acha",
+      "beans",
+      "potato",
+      "ugu",
+      "okra",
+      "cucumber"
+    ]
+  },
+  {
+    "condition_name": "Hemorrhoids & Piles",
+    "aliases": "hemorrhoids, piles, pile, jedi jedi, anal pain, bleeding piles",
+    "summary": "Stool-softening, high-fiber, cooling Nigerian nutrition avoiding harsh hot peppers and low-fiber convenience foods.",
+    "recommended_foods": "Brown beans, Ofada rice, Oats, Ugu leaves, Okra, Garden egg, Ripe pawpaw, Banana, Cucumber, Fresh tomatoes, African pear (Ube), Clean water",
+    "foods_to_avoid": "Excessive hot chili pepper (ata rodo, shombo), deep-fried snacks, white bread, pastries, low-fiber fast foods, alcohol",
+    "meal_suggestions": "Oatmeal with banana; Mild Okra & Ugu soup (low pepper) with swallow; Beans & vegetable stew with cucumber.",
+    "preparation_tips": "Keep pepper mild to prevent local irritation; prioritize soluble fiber (okra, oats, pawpaw) and generous water intake to avoid straining.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a physician for rectal bleeding or persistent hemorrhoids.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "beans",
+      "ofada",
+      "oat",
+      "ugu",
+      "okra",
+      "garden egg",
+      "cucumber",
+      "tomato"
+    ]
+  },
+  {
+    "condition_name": "Hepatitis B & Liver Regeneration",
+    "aliases": "hepatitis, hepatitis b, hep b, hepatitis c, hbv, liver inflammation, jaundice",
+    "summary": "Liver-sparing Nigerian nutrition with zero alcohol, easily digestible plant & lean fish proteins, and antioxidant-rich local fruits & greens.",
+    "recommended_foods": "Brown beans, Lentils, Bambara nuts, Fresh fish (boiled/grilled), Skinless chicken, Boiled yam, Plantain, Sweet potatoes, Ofada rice, Carrots, Ugu leaves, Pawpaw, Oranges",
+    "foods_to_avoid": "Alcohol (100% strictly avoid), deep-fried street foods, excess palm/vegetable oil, heavy Maggi/chemical seasonings, herbal concoctions without doctor approval",
+    "meal_suggestions": "Boiled yam or plantain with light carrot-vegetable & grilled fish sauce; Ofada rice with steamed Ugu and beans; Fresh pawpaw & orange.",
+    "preparation_tips": "Avoid alcohol and unverified herbal mixtures completely; cook light, low-fat meals with natural spices.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — follow your hepatologist for viral load monitoring and antiviral therapy.",
+    "priority": 9,
+    "is_active": true,
+    "match_keywords": [
+      "beans",
+      "fish",
+      "yam",
+      "plantain",
+      "potato",
+      "ofada",
+      "carrot",
+      "ugu",
+      "orange"
+    ]
+  },
+  {
+    "condition_name": "Tuberculosis (TB) Recovery & Weight Gain",
+    "aliases": "tuberculosis, tb, wasting, underweight, weight gain, recovery nutrition, cachexia",
+    "summary": "Energy- and protein-dense Nigerian rehabilitation nutrition using fortified paps, Asaro (yam/plantain pottage), eggs, liver, fish, and frequent small meals.",
+    "recommended_foods": "Ogi/Pap fortified with groundnut/soy/milk, Yam & plantain pottage (Asaro) with palm oil & crayfish, Eggs, Liver, Fresh/dry fish, Lean meat, Ugu leaves, Oranges, Pineapple",
+    "foods_to_avoid": "Skipping meals, alcohol, tobacco, empty-calorie sodas replacing real food",
+    "meal_suggestions": "Fortified Ogi with groundnut paste + boiled eggs; Rich Asaro (yam pottage) with Ugu, crayfish, and shredded fish; 5-6 small nutrient-dense meals daily.",
+    "preparation_tips": "Fortify every porridge/pottage with protein (groundnut, soy, egg, crayfish, fish) and eat 5-6 smaller meals if appetite is low.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — strictly complete your full prescribed anti-TB medication course.",
+    "priority": 8,
+    "is_active": true,
+    "match_keywords": [
+      "pap",
+      "ogi",
+      "groundnut",
+      "yam",
+      "plantain",
+      "crayfish",
+      "egg",
+      "fish",
+      "ugu",
+      "orange"
+    ]
+  },
+  {
+    "condition_name": "Cancer & Chemotherapy Nutrition Support",
+    "aliases": "cancer, chemotherapy, chemo, oncology, radiation, nausea, mouth sores, appetite loss",
+    "summary": "Gentle, high-protein, calorie-dense Nigerian foods (smooth fortified Ogi, fish pepper soup, Moi-Moi, avocado) designed for sensitive stomachs and tissue repair.",
+    "recommended_foods": "Smooth Ogi/Pap (fortified with milk, egg, or groundnut paste), Catfish/Tilapia pepper soup (mild spice, ginger, scent leaf), Moi-Moi, Soft brown beans, Avocado, Ripe plantain, Eggs",
+    "foods_to_avoid": "Raw/undercooked meats or unwashed raw salads (infection risk during low WBC), very harsh chili pepper if mouth sores exist, alcohol",
+    "meal_suggestions": "Warm smooth Ogi with soy/milk & boiled egg; Mild Catfish Pepper Soup with ginger & scent leaf; Soft steamed Moi-Moi with avocado.",
+    "preparation_tips": "Practice strict food hygiene (cook all proteins and greens thoroughly); serve smooth, lukewarm, small frequent meals if nauseous.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — coordinate all nutrition and supplements closely with your oncologist.",
+    "priority": 9,
+    "is_active": true,
+    "match_keywords": [
+      "pap",
+      "ogi",
+      "fish",
+      "ginger",
+      "beans",
+      "plantain",
+      "egg",
+      "groundnut"
+    ]
+  },
+  {
+    "condition_name": "Eye Health & Glaucoma Support",
+    "aliases": "eye health, glaucoma, cataract, vision, eyesight, optic nerve, blurry vision",
+    "summary": "Lutein-, zeaxanthin-, beta-carotene-, and anthocyanin-rich Nigerian foods featuring Ugu, Efo Tete, carrots, pawpaw, garden eggs, and unrefined red palm oil.",
+    "recommended_foods": "Ugu leaves, Efo Tete (spinach), Carrots, Pawpaw, Garden eggs, Unrefined red palm oil (moderate), Fresh fish (Titus, Croaker), Eggs, Oranges",
+    "foods_to_avoid": "Excessive refined sugars, trans fats, heavy smoking/alcohol",
+    "meal_suggestions": "Efo Riro with Ugu, Efo Tete, and grilled Titus fish; Carrot & pawpaw fruit bowl; Garden egg snack.",
+    "preparation_tips": "Pair beta-carotene foods (carrots, Ugu) with a small amount of healthy oil (like unrefined palm oil) for maximum Vitamin A absorption.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — never skip prescribed glaucoma eye drops or ophthalmologist visits.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "ugu",
+      "spinach",
+      "carrot",
+      "garden egg",
+      "fish",
+      "egg",
+      "orange"
+    ]
+  },
+  {
+    "condition_name": "Skin Health (Eczema & Acne)",
+    "aliases": "eczema, acne, pimples, skin rash, dry skin, psoriasis, skin glow",
+    "summary": "Anti-inflammatory, low-glycemic Nigerian nutrition combining omega-3 Titus fish and tigernuts for eczema barrier repair with Ofada rice and beans to calm acne.",
+    "recommended_foods": "Titus fish (mackerel), Tigernuts (Aya), Groundnuts, Ofada rice, Unripe plantain, Brown beans, Cucumber, Waterleaf, Ugu leaves, Carrots, Clean water",
+    "foods_to_avoid": "Sugary sodas, white bread, pastries, excess dairy (if triggering acne), deep-fried snacks",
+    "meal_suggestions": "Ofada rice with steamed Efo Riro & grilled Titus fish; Tigernut milk (unsweetened); Moi-Moi with cucumber & carrot salad.",
+    "preparation_tips": "Replace high-sugar/white-flour snacks with low-GI Ofada, beans, and hydrating vegetables; include omega-3 fish weekly.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a dermatologist for persistent eczema or severe acne.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "fish",
+      "tigernut",
+      "groundnut",
+      "ofada",
+      "plantain",
+      "beans",
+      "cucumber",
+      "ugu",
+      "carrot"
+    ]
+  },
+  {
+    "condition_name": "Insomnia & Sleep Support",
+    "aliases": "insomnia, sleep, cant sleep, sleeplessness, poor sleep, sleep quality",
+    "summary": "Tryptophan-, magnesium-, and Vitamin B6-rich Nigerian evening foods featuring warm oats/millet porridge, milk, plantain, and banana.",
+    "recommended_foods": "Bananas, Boiled plantain, Warm Quaker Oats, Millet porridge, Fresh/warm milk (Nunu/low-fat milk), Soy milk, Groundnuts, Spinach",
+    "foods_to_avoid": "Coffee, strong green/black tea or kola nut in the evening, heavy spicy/greasy late-night meals, alcohol before bed",
+    "meal_suggestions": "Warm bowl of Oatmeal with sliced banana and warm milk 1-2 hours before bed; Light boiled plantain with mild spinach & fish early in the evening.",
+    "preparation_tips": "Keep dinner light and eat at least 2-3 hours before bedtime; avoid caffeine and heavy pepper at night.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — consult a doctor for chronic insomnia or sleep apnea.",
+    "priority": 6,
+    "is_active": true,
+    "match_keywords": [
+      "oat",
+      "millet",
+      "plantain",
+      "groundnut",
+      "spinach"
+    ]
+  },
+  {
+    "condition_name": "Mental Health & Brain / Cognitive Support",
+    "aliases": "brain health, memory, focus, depression, anxiety, stress, mental health, cognitive",
+    "summary": "Omega-3-, B-vitamin-, and antioxidant-rich Nigerian brain foods featuring oily fish (Titus/catfish), Egusi seeds, Iru (locust beans), walnuts, and leafy greens.",
+    "recommended_foods": "Titus fish (mackerel), Fresh catfish, Egusi (melon seeds), Locust beans (Iru), African walnut (Asala), Groundnuts, Ugu leaves, Efo Tete, Avocado, Ofada rice, Brown beans",
+    "foods_to_avoid": "Excessive refined sugar, energy drinks, heavy alcohol, ultra-processed junk foods",
+    "meal_suggestions": "Egusi & Ugu soup seasoned with Iru and Titus fish; African walnut & fruit snack; Ofada rice with beans and steamed greens.",
+    "preparation_tips": "Eat omega-3-rich fish 2-3 times weekly and include fermented iru and leafy greens to support the gut-brain axis.",
+    "safety_disclaimer": "Chef Bems provides nutritional guidance only — seek professional mental health or medical care for clinical depression, anxiety, or memory loss.",
+    "priority": 7,
+    "is_active": true,
+    "match_keywords": [
+      "fish",
+      "egusi",
+      "groundnut",
+      "ugu",
+      "spinach",
+      "ofada",
+      "beans"
+    ]
   }
 ]
